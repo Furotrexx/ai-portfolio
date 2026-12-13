@@ -2287,7 +2287,11 @@ function renderDrillNavigation(active, heading) {
     return row;
   }
 
-  drillNavigation.replaceChildren(group('↑ Drill out', [parent], true));
+  // Return to the immediate originating view, not an ancestor two levels up.
+  const previous = neighbor(-1);
+  const returnGroup = group(previous ? '↑ Back to' : '↑ Drill out', [previous?.id ?? parent], !previous);
+  if (previous) returnGroup.querySelector('a').setAttribute('data-history-back', '');
+  drillNavigation.replaceChildren(returnGroup);
   if (children.length) drillNavigation.append(group('↓ Drill down', children));
   if (related.length) drillNavigation.append(group('Related', related));
   const controls = currentSlide() ? slideNavigation : navigation;
@@ -2393,6 +2397,10 @@ document.addEventListener('click', event => {
   const active = entries[cursor].id;
   if (id === 'content') {
     views.get(active).querySelector('h1').focus();
+    return;
+  }
+  if (link.hasAttribute('data-history-back')) {
+    move(-1);
     return;
   }
   if (link.hasAttribute('data-breadcrumb')) {
