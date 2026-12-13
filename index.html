@@ -91,6 +91,7 @@
 .portfolio-reader-header { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .75rem; position: sticky; top: 0; padding: .9rem clamp(1rem, 3vw, 2rem); background: var(--bg); border-bottom: 1px solid var(--border); }
 .portfolio-reader-header h2 { margin: 0; }
 .portfolio-reader-body { padding: 1rem clamp(1rem, 3vw, 2rem) 1.6rem; }
+.portfolio-reader-footer { display: flex; justify-content: flex-end; margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid var(--border); }
 .portfolio-reader-highlight { border-inline-start: 3px solid var(--accent); background: var(--surface); padding: .85rem 1rem; margin-bottom: 1rem; border-radius: .4rem; }
 .portfolio-reader-highlight p { margin-bottom: 0; }
 </style></head><body><style>:root {
@@ -2554,6 +2555,13 @@ render(false);
       source.addEventListener('click', () => reader.close());
     }
     article.append(source);
+    // Repeat the return control after the note content for mobile and long reads.
+    const bottomBack = element('button', 'portfolio-note-close', '← Back to note');
+    bottomBack.type = 'button';
+    bottomBack.addEventListener('click', () => reader.close());
+    const footer = element('div', 'portfolio-reader-footer');
+    footer.append(bottomBack);
+    article.append(footer);
     reader.replaceChildren(header, article);
     reader.showModal();
     back.focus();
