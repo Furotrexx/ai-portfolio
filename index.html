@@ -2276,7 +2276,8 @@ function renderDirections(active, heading) {
   navigation.hidden = Boolean(slide);
   slideNavigation.hidden = !slide;
   if (slide) {
-    heading.after(slideNavigation);
+    // Keep navigation at the main-content level so sticky positioning spans the entire page.
+    active.before(slideNavigation);
     for (const [button, card] of [[slideBack, slide.cards[slide.index - 1]], [slideForward, slide.cards[slide.index + 1]]]) {
       setDirection(button, card ? {id: routeLinks.get(card).slice(1)} : null);
     }
@@ -2285,8 +2286,7 @@ function renderDirections(active, heading) {
   const forward = neighbor(1);
   setDirection(backButton, neighbor(-1));
   setDirection(forwardButton, forward);
-  if (active.id === mapId) active.before(navigation);
-  else heading.after(navigation);
+  active.before(navigation);
 }
 
 function renderDrillNavigation(active, heading) {
