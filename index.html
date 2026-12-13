@@ -221,6 +221,26 @@ p { margin-bottom: .8rem; }
 }
 @media (prefers-reduced-motion: reduce) { .node, .jump { transition: none; } }
 
+/* Keep project Back/Forward available while reading long project pages. */
+#levi-project-map .journey-nav,
+#levi-project-map .slide-navigation {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  box-shadow: 0 .35rem 1rem #0008;
+}
+#levi-project-map .slide-navigation {
+  padding: .35rem;
+  border-radius: .72rem;
+  background: var(--bg);
+}
+@media (max-width: 445px) {
+  #levi-project-map .journey-nav .direction,
+  #levi-project-map .slide-navigation .direction {
+    min-height: 3.3rem;
+    padding: .4rem .65rem;
+  }
+}
 .journey-nav {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
