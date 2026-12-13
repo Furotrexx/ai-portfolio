@@ -221,6 +221,44 @@ p { margin-bottom: .8rem; }
 }
 @media (prefers-reduced-motion: reduce) { .node, .jump { transition: none; } }
 
+/* Fixed compact navigation: remains visible independent of scroll containers. */
+#levi-project-map .journey-nav,
+#levi-project-map .slide-navigation {
+  position: fixed !important;
+  top: env(safe-area-inset-top, 0px);
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(100%, 77rem);
+  margin: 0;
+  padding: .35rem .65rem;
+  z-index: 1000;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 0 0 .72rem .72rem;
+  box-shadow: 0 .4rem 1rem #0009;
+}
+#levi-project-map .journey-nav::before,
+#levi-project-map .slide-navigation::before {
+  content: attr(data-current-title);
+  grid-column: 1 / -1;
+  display: block;
+  font-size: .8rem;
+  font-weight: 750;
+  line-height: 1.25;
+  padding: .15rem .35rem .35rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#levi-project-map .slide-navigation { display: grid; gap: .2rem; }
+#levi-project-map .slide-navigation .return-to-map { justify-self: start; }
+#levi-project-map main#content { padding-top: 8.5rem; }
+@media (max-width: 445px) {
+  #levi-project-map .journey-nav .direction,
+  #levi-project-map .slide-navigation .direction { min-height: 2.8rem; padding: .3rem .5rem; }
+  #levi-project-map .journey-nav .destination,
+  #levi-project-map .slide-navigation .destination { font-size: .72rem; }
+}
 /* Keep project Back/Forward available while reading long project pages. */
 #levi-project-map .journey-nav,
 #levi-project-map .slide-navigation {
@@ -2335,6 +2373,8 @@ function render(focus) {
   if (noteReader) noteReader.close();
   guide.hidden = current.id !== mapId;
   const heading = active.querySelector('h1');
+  navigation.dataset.currentTitle = heading.textContent.trim();
+  slideNavigation.dataset.currentTitle = heading.textContent.trim();
   renderDirections(active, heading);
   renderDrillNavigation(active, heading);
   bottomNavigation.remove();
