@@ -221,6 +221,20 @@ p { margin-bottom: .8rem; }
 }
 @media (prefers-reduced-motion: reduce) { .node, .jump { transition: none; } }
 
+/* Body-level floating controls avoid transformed or scrolling ancestors. */
+body > .journey-nav, body > .slide-navigation {
+ position: fixed !important; top: env(safe-area-inset-top, 0px); left: 50%;
+ transform: translateX(-50%); width: min(100%, 77rem); z-index: 2147483000;
+ background: var(--bg); border: 1px solid var(--border);
+ border-radius: 0 0 .72rem .72rem; padding: .35rem .65rem; margin: 0;
+ box-shadow: 0 .4rem 1rem #0009;
+}
+body > .journey-nav::before, body > .slide-navigation::before {
+ content: attr(data-current-title); display: block; grid-column: 1 / -1;
+ font-size: .8rem; font-weight: 750; overflow: hidden;
+ white-space: nowrap; text-overflow: ellipsis;
+}
+body > .slide-navigation { display: grid; }
 /* Fixed compact navigation: remains visible independent of scroll containers. */
 #levi-project-map .journey-nav,
 #levi-project-map .slide-navigation {
@@ -2315,7 +2329,7 @@ function renderDirections(active, heading) {
   slideNavigation.hidden = !slide;
   if (slide) {
     // Keep navigation at the main-content level so sticky positioning spans the entire page.
-    active.before(slideNavigation);
+    document.body.append(slideNavigation);
     for (const [button, card] of [[slideBack, slide.cards[slide.index - 1]], [slideForward, slide.cards[slide.index + 1]]]) {
       setDirection(button, card ? {id: routeLinks.get(card).slice(1)} : null);
     }
@@ -2324,7 +2338,7 @@ function renderDirections(active, heading) {
   const forward = neighbor(1);
   setDirection(backButton, neighbor(-1));
   setDirection(forwardButton, forward);
-  active.before(navigation);
+  document.body.append(navigation);
 }
 
 function renderDrillNavigation(active, heading) {
