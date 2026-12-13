@@ -2141,6 +2141,14 @@ const views = new Map([...document.querySelectorAll('[data-view]')].map(view => 
 const navigation = document.querySelector('.journey-nav');
 const backButton = document.querySelector('#nav-back');
 const forwardButton = document.querySelector('#nav-forward');
+const bottomNavigation = document.createElement('nav');
+bottomNavigation.className = 'drill-navigation bottom-project-navigation';
+bottomNavigation.setAttribute('aria-label', 'Return to previous project');
+const bottomBack = document.createElement('button');
+bottomBack.type = 'button';
+bottomBack.className = 'portfolio-note-close';
+bottomBack.textContent = '← Back to previous page';
+bottomNavigation.append(bottomBack);
 const drillNavigation = document.createElement('nav');
 drillNavigation.className = 'drill-navigation';
 drillNavigation.setAttribute('aria-label', 'Project levels');
@@ -2309,6 +2317,9 @@ function render(focus) {
   const heading = active.querySelector('h1');
   renderDirections(active, heading);
   renderDrillNavigation(active, heading);
+  bottomNavigation.remove();
+  bottomNavigation.hidden = !neighbor(-1);
+  if (!bottomNavigation.hidden) active.append(bottomNavigation);
   document.title = current.id === mapId ? 'Levi Brown | AI Project Map' : heading.textContent + ' | Levi Brown';
   highlightedCard?.classList.remove('return-card');
   const next = entries[cursor + 1];
@@ -2360,6 +2371,7 @@ function move(delta) {
 }
 
 backButton.addEventListener('click', () => move(-1));
+bottomBack.addEventListener('click', () => move(-1));
 forwardButton.addEventListener('click', () => move(1));
 slideNavigation.querySelector('.return-to-map').addEventListener('click', () => move(-1));
 for (const [button, step] of [[slideBack, -1], [slideForward, 1]]) {
