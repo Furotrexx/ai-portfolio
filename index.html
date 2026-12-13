@@ -221,6 +221,10 @@ p { margin-bottom: .8rem; }
 }
 @media (prefers-reduced-motion: reduce) { .node, .jump { transition: none; } }
 
+body > .journey-nav .fixed-map-return { grid-column: 1 / -1; justify-self: start; }
+body > .journey-nav::before, body > .slide-navigation::before {
+  white-space: normal; overflow-wrap: anywhere; max-height: 3.5em;
+}
 /* Body-level floating controls avoid transformed or scrolling ancestors. */
 body > .journey-nav, body > .slide-navigation {
  position: fixed !important; top: env(safe-area-inset-top, 0px); left: 50%;
@@ -2213,6 +2217,11 @@ const views = new Map([...document.querySelectorAll('[data-view]')].map(view => 
 const navigation = document.querySelector('.journey-nav');
 const backButton = document.querySelector('#nav-back');
 const forwardButton = document.querySelector('#nav-forward');
+const fixedMapButton = document.createElement('button');
+fixedMapButton.type = 'button';
+fixedMapButton.className = 'return-to-map fixed-map-return';
+fixedMapButton.textContent = '↑ Back to project map';
+navigation.prepend(fixedMapButton);
 const bottomNavigation = document.createElement('nav');
 bottomNavigation.className = 'drill-navigation bottom-project-navigation';
 bottomNavigation.setAttribute('aria-label', 'Return to previous project');
@@ -2388,6 +2397,7 @@ function render(focus) {
   guide.hidden = current.id !== mapId;
   const heading = active.querySelector('h1');
   navigation.dataset.currentTitle = heading.textContent.trim();
+  fixedMapButton.hidden = current.id === mapId;
   slideNavigation.dataset.currentTitle = heading.textContent.trim();
   renderDirections(active, heading);
   renderDrillNavigation(active, heading);
@@ -2444,6 +2454,13 @@ function move(delta) {
   }
 }
 
+fixedMapButton.addEventListener('click', () => {
+  if (entries[cursor].id === mapId) return;
+  rememberPosition();
+  const previousMapIndex = entries.slice(0, cursor).findLastIndex(entry => entry.id === mapId);
+  if (previousMapIndex >= 0) move(previousMapIndex - cursor);
+  else enter(mapId, null);
+});
 backButton.addEventListener('click', () => move(-1));
 bottomBack.addEventListener('click', () => move(-1));
 forwardButton.addEventListener('click', () => move(1));
