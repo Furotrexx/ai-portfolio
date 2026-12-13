@@ -78,6 +78,12 @@
 .portfolio-note-panel > p:last-child { margin-bottom: 0; }
 .portfolio-note-close { cursor: pointer; color: var(--text); background: transparent; border: 1px solid var(--border); border-radius: .3rem; padding: .2rem .55rem; font: inherit; }
 .portfolio-note-close:hover, .portfolio-note-close:focus-visible { border-color: var(--accent); }
+</style><style>
+.drill-navigation { display: grid; gap: .55rem; margin: 0 0 1.4rem; }
+.drill-group { display: flex; align-items: baseline; flex-wrap: wrap; gap: .35rem .65rem; }
+.drill-group strong { font-size: .9rem; color: var(--muted); }
+.drill-group a { border: 1px solid var(--border); border-radius: .4rem; padding: .25rem .55rem; text-underline-offset: .18em; }
+.drill-group a:hover, .drill-group a:focus-visible { border-color: var(--accent); background: var(--surface); }
 </style></head><body><style>:root {
   color-scheme: dark;
   --bg: #100b1b;
@@ -389,12 +395,12 @@ a.return-card:focus-visible { outline-offset: -4px; }
 <a href="#review" id="review-guide-link">Exploration guide</a>
 </nav>
 </div></header><main id="content">
-<nav aria-label="Folder navigation" class="journey-nav">
+<nav aria-label="Reading history" class="journey-nav">
 <button class="direction" disabled="" id="nav-back" type="button"><span class="direction-label">← Back</span><span class="destination"></span></button>
 <div aria-hidden="true" class="direction-placeholder"></div>
 <button class="direction" disabled="" id="nav-forward" type="button"><span class="direction-label">Forward →</span><span class="destination"></span></button>
 <div aria-hidden="true" class="direction-placeholder"></div>
-<div class="forward-choices" hidden=""><strong>Forward →</strong><div id="forward-options"></div></div>
+
 </nav>
 <nav aria-label="Card navigation" class="slide-navigation" hidden="">
 <button class="return-to-map" type="button">↑ Back to project map</button>
@@ -2125,7 +2131,9 @@ const views = new Map([...document.querySelectorAll('[data-view]')].map(view => 
 const navigation = document.querySelector('.journey-nav');
 const backButton = document.querySelector('#nav-back');
 const forwardButton = document.querySelector('#nav-forward');
-const forwardOptions = document.querySelector('#forward-options');
+const drillNavigation = document.createElement('nav');
+drillNavigation.className = 'drill-navigation';
+drillNavigation.setAttribute('aria-label', 'Project levels');
 const slideNavigation = document.querySelector('.slide-navigation');
 const slideBack = slideNavigation.querySelector('.slide-back');
 const slideForward = slideNavigation.querySelector('.slide-forward');
@@ -2239,30 +2247,42 @@ function renderDirections(active, heading) {
   const forward = neighbor(1);
   setDirection(backButton, neighbor(-1));
   setDirection(forwardButton, forward);
-  const choices = forward || active.id === mapId ? [] : [...active.querySelectorAll('.tile-grid a.jump[href]:not([data-shortcut])')];
-  forwardOptions.parentElement.hidden = choices.length === 0;
-  const buttons = choices.map(link => {
-    const button = document.createElement('button');
-    const id = routeLinks.get(link).slice(1);
-    button.type = 'button';
-    button.textContent = views.get(id).dataset.title;
-    button.addEventListener('click', () => enter(id, link));
-    return button;
-  });
-  if (buttons.length > 3) {
-    const menu = document.createElement('details');
-    const label = document.createElement('summary');
-    const options = document.createElement('div');
-    label.textContent = 'Choose a destination (' + buttons.length + ')';
-    options.className = 'forward-menu-options';
-    options.append(...buttons);
-    menu.append(label, options);
-    forwardOptions.replaceChildren(menu);
-  } else {
-    forwardOptions.replaceChildren(...buttons);
-  }
   if (active.id === mapId) active.before(navigation);
   else heading.after(navigation);
+}
+
+function renderDrillNavigation(active, heading) {
+  drillNavigation.remove();
+  if (active.id === mapId) return;
+  const parent = parentOf(active.id);
+  const children = [...active.querySelectorAll('.tile-grid a.jump[href]')]
+    .map(link => link.getAttribute('href').slice(1))
+    .filter(id => views.has(id) && parentOf(id) === active.id);
+  const related = children.length ? [] : [...active.querySelectorAll('.editorial-brief > .editorial-next a[href^="#"]')]
+    .map(link => link.getAttribute('href').slice(1))
+    .filter(id => views.has(id) && id !== parent && id !== active.id);
+
+  function group(label, destinations, upward = false) {
+    const row = document.createElement('div');
+    row.className = 'drill-group';
+    const name = document.createElement('strong');
+    name.textContent = label;
+    row.append(name);
+    for (const id of new Set(destinations)) {
+      const link = document.createElement('a');
+      link.href = '#' + id;
+      link.textContent = views.get(id).dataset.title;
+      if (upward) link.setAttribute('data-breadcrumb', '');
+      row.append(link);
+    }
+    return row;
+  }
+
+  drillNavigation.replaceChildren(group('↑ Drill out', [parent], true));
+  if (children.length) drillNavigation.append(group('↓ Drill down', children));
+  if (related.length) drillNavigation.append(group('Related', related));
+  const controls = currentSlide() ? slideNavigation : navigation;
+  (controls.parentElement === active ? controls : heading).after(drillNavigation);
 }
 
 function render(focus) {
@@ -2272,6 +2292,7 @@ function render(focus) {
   guide.hidden = current.id !== mapId;
   const heading = active.querySelector('h1');
   renderDirections(active, heading);
+  renderDrillNavigation(active, heading);
   document.title = current.id === mapId ? 'Levi Brown | AI Project Map' : heading.textContent + ' | Levi Brown';
   highlightedCard?.classList.remove('return-card');
   const next = entries[cursor + 1];
@@ -2371,7 +2392,7 @@ document.addEventListener('click', event => {
     return;
   }
   if (id === mapId || !views.has(id) || id === active) return;
-  const editorialRoute = link.closest('.editorial-next, .editorial-references');
+  const editorialRoute = link.closest('.editorial-next, .editorial-references, .drill-navigation');
   if (!editorialRoute && !link.hasAttribute('data-shortcut') && parentOf(id) !== active) return;
   enter(id, link);
 });
