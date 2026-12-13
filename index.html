@@ -84,6 +84,15 @@
 .drill-group strong { font-size: .9rem; color: var(--muted); }
 .drill-group a { border: 1px solid var(--border); border-radius: .4rem; padding: .25rem .55rem; text-underline-offset: .18em; }
 .drill-group a:hover, .drill-group a:focus-visible { border-color: var(--accent); background: var(--surface); }
+</style><style>
+.portfolio-note-panel > p:last-child { display: flex; align-items: center; flex-wrap: wrap; gap: .55rem; }
+.portfolio-note-reader { width: min(68rem, calc(100vw - 2rem)); max-width: none; max-height: calc(100dvh - 2rem); color: var(--text); background: var(--bg); border: 1px solid var(--accent); border-radius: .8rem; padding: 0; }
+.portfolio-note-reader::backdrop { background: #0a0614dd; }
+.portfolio-reader-header { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .75rem; position: sticky; top: 0; padding: .9rem clamp(1rem, 3vw, 2rem); background: var(--bg); border-bottom: 1px solid var(--border); }
+.portfolio-reader-header h2 { margin: 0; }
+.portfolio-reader-body { padding: 1rem clamp(1rem, 3vw, 2rem) 1.6rem; }
+.portfolio-reader-highlight { border-inline-start: 3px solid var(--accent); background: var(--surface); padding: .85rem 1rem; margin-bottom: 1rem; border-radius: .4rem; }
+.portfolio-reader-highlight p { margin-bottom: 0; }
 </style></head><body><style>:root {
   color-scheme: dark;
   --bg: #100b1b;
@@ -2289,6 +2298,8 @@ function render(focus) {
   const current = entries[cursor];
   const active = views.get(current.id);
   for (const view of views.values()) view.hidden = view !== active;
+  const noteReader = map.querySelector('.portfolio-note-reader[open]');
+  if (noteReader) noteReader.close();
   guide.hidden = current.id !== mapId;
   const heading = active.querySelector('h1');
   renderDirections(active, heading);
@@ -2393,7 +2404,7 @@ document.addEventListener('click', event => {
   }
   if (id === mapId || !views.has(id) || id === active) return;
   const editorialRoute = link.closest('.editorial-next, .editorial-references, .drill-navigation');
-  if (!editorialRoute && !link.hasAttribute('data-shortcut') && parentOf(id) !== active) return;
+  if (!editorialRoute && !link.closest('.portfolio-note-reader') && !link.hasAttribute('data-shortcut') && parentOf(id) !== active) return;
   enter(id, link);
 });
 
@@ -2459,6 +2470,15 @@ render(false);
   const notes = [...document.querySelectorAll('[data-view]')].filter(view => view.querySelector('.editorial-brief'));
   const byId = new Map(notes.map(view => [view.id, view]));
   const openByView = new Map();
+  const reader = document.createElement('dialog');
+  reader.className = 'portfolio-note-reader';
+  reader.setAttribute('aria-labelledby', 'portfolio-note-reader-title');
+  document.querySelector('#levi-project-map').append(reader);
+  let returnTo;
+  let readerView;
+  reader.addEventListener('close', () => {
+    if (readerView && !readerView.hidden) returnTo?.focus({preventScroll: true});
+  });
   const tokens = text => new Set((text.toLowerCase().match(/[a-z]{4,}/g) || []));
   const title = view => view.querySelector('h1').textContent.trim();
   const recordUrl = document.querySelector('.decision-exhibit a')?.href;
@@ -2491,6 +2511,50 @@ render(false);
     openByView.delete(view);
     if (returnFocus) current.link.focus({ preventScroll: true });
   }
+  function openReader(view, trigger, data) {
+    returnTo = trigger;
+    readerView = view;
+    const header = element('header', 'portfolio-reader-header');
+    const heading = element('h2', '', data.label);
+    heading.id = 'portfolio-note-reader-title';
+    const back = element('button', 'portfolio-note-close', '← Back to note');
+    back.type = 'button';
+    back.addEventListener('click', () => reader.close());
+    header.append(heading, back);
+    const article = element('article', 'portfolio-reader-body');
+    article.append(element('p', 'level-label', data.context));
+    const highlight = element('section', 'portfolio-reader-highlight');
+    highlight.append(element('h3', '', data.descriptionTitle), element('p', '', data.description));
+    article.append(highlight);
+    if (data.copy) article.append(element('p', '', data.copy));
+    if (data.points.length) {
+      article.append(element('h3', '', 'Related detail'));
+      const list = element('ul', 'editorial-points');
+      for (const point of data.points) {
+        const row = element('li');
+        row.append(element('strong', '', point.label), element('span', '', point.description));
+        list.append(row);
+      }
+      article.append(list);
+    }
+    const source = element('a', '', data.decision ? 'Read the original GitHub commit' : 'Open related portfolio page');
+    source.href = data.href;
+    if (data.decision) {
+      source.target = '_blank';
+      source.rel = 'noopener noreferrer';
+    } else {
+      source.addEventListener('click', () => reader.close());
+    }
+    article.append(source);
+    reader.replaceChildren(header, article);
+    reader.showModal();
+    back.focus();
+  }
+  const weightingExamples = [
+    'Illustrative scoring example. If a poem earns 80% on the artistic measures, that contributes 560 of the 700 available points.',
+    'Illustrative scoring example. If the same poem earns 90% on construction, that contributes 270 of the 300 available points. Its combined score is 830 out of 1,000.',
+    'Illustrative sensitivity check. For scores of 80% artistic and 90% construction, a 60/40 split gives 840 points. Compare two poems under both weightings to see whether their order changes.'
+  ];
   function setupNote(view, item, index, options) {
     const heading = item.querySelector('strong');
     const label = heading.textContent.trim();
@@ -2502,7 +2566,9 @@ render(false);
     })).sort((a, b) => b.score - a.score);
     const related = ranked[0]?.note;
     if (!decision && !related) return;
-    const noteTitle = decision ? label : title(related);
+    const ownDescription = item.querySelector(':scope > span').textContent.trim();
+    const scoringExample = view.id === 'poetry/rubric/weights' ? weightingExamples[index] : '';
+    const noteTitle = decision || scoringExample ? label : title(related);
     const copy = decision ? decision.querySelector('p').textContent.trim() : related.querySelector('.editorial-brief .lead').textContent.trim();
     const href = decision ? recordUrl : '#' + related.id;
     const link = element('a', '', label);
@@ -2512,7 +2578,7 @@ render(false);
     link.setAttribute('aria-controls', id);
     const peek = element('span', 'portfolio-note-peek');
     peek.setAttribute('aria-hidden', 'true');
-    peek.append(element('b', '', decision ? 'Decision record' : noteTitle), element('span', '', copy));
+    peek.append(element('b', '', label), element('span', '', scoringExample || (decision ? copy : ownDescription)));
     heading.classList.add('portfolio-note-trigger');
     heading.replaceChildren(link, peek);
     const panel = element('div', 'portfolio-note-panel');
@@ -2535,7 +2601,22 @@ render(false);
     }
     const footer = element('p', decision ? '' : 'editorial-next');
     footer.append(sourceLink);
-    panel.append(header, element('p', '', copy), footer);
+    const expand = element('button', 'portfolio-note-close', 'Expand note');
+    expand.type = 'button';
+    expand.setAttribute('aria-haspopup', 'dialog');
+    expand.addEventListener('click', () => openReader(view, expand, {
+      label, href, decision,
+      context: title(view),
+      descriptionTitle: scoringExample ? 'Worked example' : (decision ? 'Decision record' : 'Selected explanation'),
+      description: scoringExample || (decision ? copy : ownDescription),
+      copy: decision ? '' : copy,
+      points: decision ? [] : [...related.querySelectorAll('.editorial-points > li')].map(point => ({
+        label: (point.querySelector(':scope > strong > a') ?? point.querySelector(':scope > strong')).textContent.trim(),
+        description: point.querySelector(':scope > span').textContent.trim()
+      }))
+    }));
+    footer.prepend(expand, document.createTextNode(' '));
+    panel.append(header, element('p', '', scoringExample || copy), footer);
     item.append(panel);
     link.addEventListener('click', event => {
       if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
