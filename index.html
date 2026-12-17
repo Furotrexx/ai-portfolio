@@ -28,7 +28,25 @@
 .portfolio-banner { margin: 0 0 clamp(1.2rem, 3vw, 2.2rem); border: 1px solid #634579; border-radius: 1.2rem; overflow: hidden; background: #150c24; }
 .portfolio-banner img { width: 100%; height: auto; display: block; }
 #levi-project-map .site-header[hidden] { display: none; }
-#levi-project-map .portfolio-landing { max-width: 66rem; margin: 0 auto 2rem; text-align: center; }
+#levi-project-map main:has(> #home:not([hidden])) {
+  --landing-top: clamp(1rem, 3svh, 2rem);
+  --landing-bottom: max(.7rem, env(safe-area-inset-bottom, 0px));
+  padding-top: var(--landing-top);
+  padding-bottom: var(--landing-bottom);
+}
+#levi-project-map .portfolio-landing {
+  max-width: 66rem; margin: 0 auto; text-align: center;
+  display: flex; flex-direction: column; align-items: center;
+  min-height: calc(100svh - var(--landing-top) - var(--landing-bottom));
+}
+#levi-project-map .portfolio-landing .portfolio-banner { width: 100%; }
+#levi-project-map .portfolio-landing .landing-explore { margin-bottom: 1rem; }
+#levi-project-map .portfolio-landing .landing-inventory {
+  margin-top: auto; margin-inline: auto; text-align: center;
+}
+@media (max-width: 620px), (max-width: 950px) and (max-height: 520px) and (orientation: landscape) and (pointer: coarse) {
+  #levi-project-map .portfolio-landing .landing-explore { margin-bottom: .25rem; }
+}
 #levi-project-map .portfolio-landing .portfolio-banner { margin-bottom: 1.2rem; }
 .landing-explore {
   display: inline-flex; min-height: 44px; align-items: center; justify-content: center; gap: .55rem;
