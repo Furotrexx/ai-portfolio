@@ -88,6 +88,24 @@
 }
 
 .landing-footer, .landing-hint { display: none; }
+#levi-project-map .landing-inventory {
+  display: block; box-sizing: border-box; width: 100%; max-width: 64rem; margin-inline: auto;
+  padding: .65rem 0 0; border-top: 1px solid var(--border); color: var(--muted); font-size: .8rem;
+}
+.landing-inventory p { display: flex; align-items: center; justify-content: center; gap: .15rem .65rem; flex-wrap: wrap; margin: 0; }
+.landing-inventory p strong { color: var(--text); }
+.landing-inventory details { margin-top: .35rem; }
+.landing-inventory summary { width: fit-content; margin-inline: auto; padding: .32rem .3rem; font-weight: 650; color: var(--accent); cursor: pointer; }
+.landing-inventory summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: .2rem; }
+.portfolio-directory-groups { display: grid; grid-template-columns: minmax(0, 2fr) repeat(2,minmax(0,1fr)); gap: .7rem; text-align: left; margin-top: .5rem; }
+.portfolio-directory-groups section { min-width: 0; background: var(--surface); border-radius: .55rem; padding: .65rem .8rem; border: 1px solid var(--border); }
+.portfolio-directory-groups h2 { font-size: 1rem; margin: 0 0 .25rem; }
+.portfolio-directory-groups ul { list-style: none; padding: 0; margin: 0; }
+.portfolio-directory-groups a { display: block; padding: .31rem 0; color: var(--accent); text-underline-offset: .15em; }
+@media (max-width: 620px) {
+  .portfolio-directory-groups { grid-template-columns: minmax(0, 1fr); }
+  .landing-inventory p span { font-size: .73rem; }
+}
 @media (max-width: 620px), (max-width: 950px) and (max-height: 520px) and (orientation: landscape) and (pointer: coarse) {
   #levi-project-map main:has(> #home:not([hidden])) {
     --landing-top: clamp(.6rem, 2svh, 1.25rem);
@@ -479,7 +497,13 @@ a.return-card:focus-visible { outline-offset: -4px; }
 <a class="banner-hotspot" href="#creative-projects-row" aria-label="Creative Projects"><img class="badge-icon" alt="" aria-hidden="true" src="data:image/png;base64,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"><span class="badge-label">Creative Projects</span></a>
 </nav><p class="landing-hint">Tap a badge to jump to a project.</p></figure>
 <a href="#map" class="landing-explore">Explore all projects <span aria-hidden="true">→</span></a>
-<footer class="landing-footer"><p>AI systems design, evaluation &amp; audio production</p></footer>
+<footer class="landing-footer landing-inventory">
+<p id="portfolio-entry-count"><strong>30 portfolio entries</strong> <span>21 projects · 2 publication titles · 7 concepts</span></p>
+<details id="portfolio-directory" hidden>
+<summary>See the complete entry list</summary>
+<div class="portfolio-directory-groups"></div>
+</details>
+</footer>
 </section>
 <section data-title="Project map" data-view="" id="map" hidden>
 <div class="hero">
@@ -515,7 +539,7 @@ a.return-card:focus-visible { outline-offset: -4px; }
 <p class="muted">I invented these ideas for my fiction and developed them toward possible real-world uses. Open a card to see how each one could be tested.</p>
 <ul aria-label="From Fiction to Engineering" class="tile-grid" id="fiction-projects-row" style="--choice-count: 4" tabindex="0"><li><a class="jump" href="#heft"><strong>HEFT</strong><span class="card-stage">Engineering concept</span><span class="action">Open project</span></a></li><li><a class="jump" href="#ryan"><strong>RyAN</strong><span class="card-stage">Engineering concept</span><span class="action">Open project</span></a></li><li><a class="jump" href="#neuro-helmet"><strong>Neuro Helmet</strong><span class="card-stage">Interface research concept</span><span class="action">Open project</span></a></li><li><a class="jump" href="#sea"><strong>SEA</strong><span class="card-stage">Interaction design concept</span><span class="action">Open project</span></a></li><li><a class="jump" href="#quick"><strong>QUICK</strong><span class="card-stage">Research framework concept</span><span class="action">Open project</span></a></li><li><a class="jump" href="#science"><strong>SCIeNCE</strong><span class="card-stage">Speculative research concept</span><span class="action">Open project</span></a></li><li><a class="jump" href="#unified-consciousness-equation"><strong>Unified Consciousness Equation</strong><span class="card-stage">Speculative theoretical model</span><span class="action">Open project</span></a></li></ul>
 <input aria-controls="fiction-projects-row" aria-label="Scroll from fiction to engineering" class="projects-scroll" id="fiction-projects-scroll" max="100" min="0" type="range" value="0"/>
-</div><div class="connected"><h2>Creative Projects &amp; Publications</h2><p class="muted">Explore fiction, interactive storytelling, poetry and digital publications. Swipe horizontally or use the slider to browse the individual projects.</p><ul aria-label="Creative Projects and Publications" class="tile-grid" id="creative-projects-row" style="--choice-count: 4" tabindex="0"><li><a class="jump" href="#prometheus"><strong>Prometheus and the Quantum Fire</strong><span class="card-stage">Fiction and multimedia development</span><span class="action">Open project</span></a></li><li><a class="jump" href="#quantum-rift"><strong>The Quantum Rift</strong><span class="card-stage">Interactive story prototype</span><span class="action">Open project</span></a></li><li><a class="jump" href="#pendulums-grace"><strong>Pendulum’s Grace</strong><span class="card-stage">Story treatment and chapter outline</span><span class="action">Open project</span></a></li><li><a class="jump" href="#reflections-of-the-heart"><strong>Reflections of the Heart</strong><span class="card-stage">Poetry anthology</span><span class="action">Open project</span></a></li><li><a class="jump" href="#golden-fields"><strong>Golden Fields</strong><span class="card-stage">Chapbook project</span><span class="action">Open project</span></a></li><li><a class="jump" href="#chapbook-website"><strong>Chapbook website</strong><span class="card-stage">Creative web project</span><span class="action">Open project</span></a></li><li><a class="jump" href="#poetry"><strong>Cross-Model Poetry Scoring System</strong><span class="card-stage">Documented rubric</span><span class="action">Open project</span></a></li></ul><input aria-controls="creative-projects-row" aria-label="Scroll creative projects and publications" class="projects-scroll" id="creative-projects-scroll" max="100" min="0" type="range" value="0"/></div>
+</div><div class="connected"><h2>Creative Projects &amp; Publications</h2><p class="muted">Explore fiction, interactive storytelling, poetry and digital publications. Swipe horizontally or use the slider to browse the individual projects.</p><ul aria-label="Creative Projects and Publications" class="tile-grid" id="creative-projects-row" style="--choice-count: 4" tabindex="0"><li><a class="jump" href="#prometheus"><strong>Prometheus and the Quantum Fire</strong><span class="card-stage">Fiction and multimedia development</span><span class="action">Open project</span></a></li><li><a class="jump" href="#quantum-rift"><strong>The Quantum Rift</strong><span class="card-stage">Interactive story prototype</span><span class="action">Open project</span></a></li><li><a class="jump" href="#pendulums-grace"><strong>Pendulum’s Grace</strong><span class="card-stage">Story treatment and chapter outline</span><span class="action">Open project</span></a></li><li><a class="jump" data-entry-kind="publication" href="#reflections-of-the-heart"><strong>Reflections of the Heart</strong><span class="card-stage">Poetry anthology</span><span class="action">Open project</span></a></li><li><a class="jump" data-entry-kind="publication" href="#golden-fields"><strong>Golden Fields</strong><span class="card-stage">Chapbook project</span><span class="action">Open project</span></a></li><li><a class="jump" href="#chapbook-website"><strong>Chapbook website</strong><span class="card-stage">Creative web project</span><span class="action">Open project</span></a></li><li><a class="jump" href="#poetry"><strong>Cross-Model Poetry Scoring System</strong><span class="card-stage">Documented rubric</span><span class="action">Open project</span></a></li></ul><input aria-controls="creative-projects-row" aria-label="Scroll creative projects and publications" class="projects-scroll" id="creative-projects-scroll" max="100" min="0" type="range" value="0"/></div>
 </section><section data-title="Exploration guide" data-view="" hidden="" id="review"><nav aria-label="Current tree path" class="breadcrumb"><ol><li><span>Project map</span></li><li aria-current="page">Exploration guide</li></ol></nav><p class="level-label">Portfolio overview</p><h1 class="view-title" tabindex="-1">Exploration guide</h1>
 <div class="guide">
 <p class="lead">Start anywhere that interests you. The map distinguishes working tools, documented methods and proposed systems.</p>
@@ -2283,6 +2307,48 @@ function setDirection(button, destination) {
   button.disabled = !destination;
   button.querySelector('.destination').textContent = destination ? views.get(destination.id).dataset.title : '';
 }
+
+// The homepage inventory follows the same three card rows as the project map.
+function populateLandingInventory() {
+  const details = document.getElementById('portfolio-directory');
+  const totals = document.getElementById('portfolio-entry-count');
+  const columns = details.querySelector('.portfolio-directory-groups');
+  const cardLinks = row => [...map.querySelectorAll('#' + row + ' a.jump[href^="#"]')];
+  const catalog = [...cardLinks('connected-projects-row'), ...cardLinks('creative-projects-row')];
+  const seen = new Set();
+  const unique = list => list.filter(link => {
+    const id = link.hash.slice(1);
+    if (!views.has(id) || seen.has(id)) return false;
+    seen.add(id);
+    return true;
+  });
+  const publications = unique(catalog.filter(link => link.dataset.entryKind === 'publication'));
+  const concepts = unique(cardLinks('fiction-projects-row'));
+  const projects = unique(catalog);
+  if (!seen.size) return;
+  const groups = [['Projects', projects], ['Publication titles', publications], ['Related concepts', concepts]];
+  for (const [name, links] of groups) {
+    const group = document.createElement('section');
+    const title = document.createElement('h2');
+    title.textContent = name + ' (' + links.length + ')';
+    const list = document.createElement('ul');
+    for (const original of links) {
+      const row = document.createElement('li');
+      const link = document.createElement('a');
+      link.href = original.hash;
+      link.setAttribute('data-shortcut', '');
+      link.textContent = original.querySelector('strong').textContent.trim();
+      row.append(link);
+      list.append(row);
+    }
+    group.append(title, list);
+    columns.append(group);
+  }
+  totals.querySelector('strong').textContent = seen.size + ' portfolio entries';
+  totals.querySelector('span').textContent = projects.length + ' projects · ' + publications.length + ' publication titles · ' + concepts.length + ' concepts';
+  details.hidden = false;
+}
+populateLandingInventory();
 
 const routeLinks = new Map([...map.querySelectorAll('a.node, a.jump, a[data-shortcut]')]
   .map(link => [link, link.getAttribute('href')]));
