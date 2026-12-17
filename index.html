@@ -349,6 +349,35 @@
 .banner-art .hero-vortex { inset: 0 0 auto; width:100%; height:auto; aspect-ratio: 1280 / 720; }
 .hero-vortex .vortex-star { left: 50.9%; top: 42.8%; margin-left: calc(var(--size) / -2); margin-top: calc(var(--size) / -2); }
 </style>
+<style>
+/* Keep animated particles behind the opaque artwork in the flattened master banner. */
+.banner-art .hero-vortex {
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%201280%20720%22%20preserveAspectRatio%3D%22none%22%3E%3Cmask%20id%3D%22sky%22%20maskUnits%3D%22userSpaceOnUse%22%3E%3Crect%20width%3D%221280%22%20height%3D%22720%22%20fill%3D%22white%22%2F%3E%3Cpath%20fill%3D%22black%22%20d%3D%22M400%2012H521V250H551L547%20330H400Z%20M571%2053H743C844%2053%20914%2089%20915%20163C915%20205%20886%20227%20870%20238C903%20260%20923%20290%20915%20331C910%20363%20863%20382%20810%20382H573V287H742C784%20287%20794%20273%20793%20256C783%20239%20758%20233%20724%20233H575V180H734C774%20180%20787%20169%20785%20152C782%20133%20758%20124%20731%20124H571Z%22%2F%3E%3Cpath%20fill%3D%22black%22%20d%3D%22M506%20219C510%20192%20534%20177%20546%20158C568%20132%20600%20123%20640%20122C694%20120%20727%20144%20747%20177C770%20189%20785%20213%20765%20243L740%20259C760%20272%20773%20301%20775%20329C776%20355%20760%20378%20734%20382H543C515%20370%20507%20339%20520%20311C523%20290%20536%20275%20551%20261C524%20254%20508%20244%20506%20219Z%22%2F%3E%3Cpath%20fill%3D%22black%22%20d%3D%22M0%20378H1280V720H0Z%22%2F%3E%3C%2Fmask%3E%3Crect%20width%3D%221280%22%20height%3D%22720%22%20fill%3D%22white%22%20mask%3D%22url(%23sky)%22%2F%3E%3C%2Fsvg%3E");
+  mask-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%201280%20720%22%20preserveAspectRatio%3D%22none%22%3E%3Cmask%20id%3D%22sky%22%20maskUnits%3D%22userSpaceOnUse%22%3E%3Crect%20width%3D%221280%22%20height%3D%22720%22%20fill%3D%22white%22%2F%3E%3Cpath%20fill%3D%22black%22%20d%3D%22M400%2012H521V250H551L547%20330H400Z%20M571%2053H743C844%2053%20914%2089%20915%20163C915%20205%20886%20227%20870%20238C903%20260%20923%20290%20915%20331C910%20363%20863%20382%20810%20382H573V287H742C784%20287%20794%20273%20793%20256C783%20239%20758%20233%20724%20233H575V180H734C774%20180%20787%20169%20785%20152C782%20133%20758%20124%20731%20124H571Z%22%2F%3E%3Cpath%20fill%3D%22black%22%20d%3D%22M506%20219C510%20192%20534%20177%20546%20158C568%20132%20600%20123%20640%20122C694%20120%20727%20144%20747%20177C770%20189%20785%20213%20765%20243L740%20259C760%20272%20773%20301%20775%20329C776%20355%20760%20378%20734%20382H543C515%20370%20507%20339%20520%20311C523%20290%20536%20275%20551%20261C524%20254%20508%20244%20506%20219Z%22%2F%3E%3Cpath%20fill%3D%22black%22%20d%3D%22M0%20378H1280V720H0Z%22%2F%3E%3C%2Fmask%3E%3Crect%20width%3D%221280%22%20height%3D%22720%22%20fill%3D%22white%22%20mask%3D%22url(%23sky)%22%2F%3E%3C%2Fsvg%3E");
+  -webkit-mask-size: 100% 100%; mask-size: 100% 100%;
+  -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat;
+}
+.hero-vortex .vortex-star { margin: 0; }
+@media (min-width: 621px) {
+  #levi-project-map .landing-inventory { max-width: 66rem; }
+}
+@media (max-width: 1040px) and (max-height: 520px) and (orientation: landscape) and (any-pointer: coarse) {
+  .portfolio-banner :is(.banner-brand, .banner-reflow) {
+    box-shadow: 0 0 14px #9753fd35;
+    border-radius: 0;
+  }
+  .portfolio-banner :is(.banner-brand, .banner-reflow)::before { display: none; }
+  .portfolio-banner :is(.banner-brand, .banner-reflow)::after {
+    content: ""; display: block; position: absolute; inset: 0; width: 100%;
+    z-index: 2; pointer-events: none; background: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20900%20500%22%20preserveAspectRatio%3D%22none%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22metal%22%20x1%3D%220%22%20x2%3D%221%22%20y1%3D%220%22%20y2%3D%220%22%20gradientUnits%3D%22objectBoundingBox%22%3E%3Cstop%20stop-color%3D%22%23a752ff%22%2F%3E%3Cstop%20offset%3D%22.13%22%20stop-color%3D%22%23f886ff%22%2F%3E%3Cstop%20offset%3D%22.34%22%20stop-color%3D%22%23493eed%22%2F%3E%3Cstop%20offset%3D%22.5%22%20stop-color%3D%22%2378eaff%22%2F%3E%3Cstop%20offset%3D%22.66%22%20stop-color%3D%22%236a6afa%22%2F%3E%3Cstop%20offset%3D%22.86%22%20stop-color%3D%22%23f685ff%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23a752ff%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22url(%23metal)%22%20stroke-linejoin%3D%22miter%22%3E%3Cpath%20d%3D%22M12%2072L42%2023H315L335%2038H565L585%2023H858L888%2072V432L859%20472H587L567%20487H333L313%20472H41L12%20432Z%22%20stroke-width%3D%227%22%20opacity%3D%22.25%22%20vector-effect%3D%22non-scaling-stroke%22%2F%3E%3Cpath%20d%3D%22M12%2072L42%2023H315L335%2038H565L585%2023H858L888%2072V432L859%20472H587L567%20487H333L313%20472H41L12%20432Z%22%20stroke-width%3D%221.45%22%20vector-effect%3D%22non-scaling-stroke%22%2F%3E%3Cpath%20d%3D%22M24%2076L49%2035H309L329%2050H571L591%2035H851L876%2076V428L852%20460H581L560%20475H340L319%20460H48L24%20428Z%22%20stroke-width%3D%22.75%22%20opacity%3D%22.8%22%20vector-effect%3D%22non-scaling-stroke%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E") center / 100% 100% no-repeat;
+  }
+  .portfolio-banner .banner-card-crown { visibility: hidden; }
+  .portfolio-banner :is(.banner-logo-star, .banner-star-rail) {
+    -webkit-mask-image: linear-gradient(90deg, transparent 3%, #000 14% 86%, transparent 97%);
+    mask-image: linear-gradient(90deg, transparent 3%, #000 14% 86%, transparent 97%);
+  }
+}
+</style>
 </head><body><style>:root {
   color-scheme: dark;
   --bg: #100b1b;
