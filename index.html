@@ -346,6 +346,14 @@
 }
 .landing-inventory::before { inset: 0; z-index: -2; background: linear-gradient(105deg,#ac53f9,#5e4ba8 33%,#59d6f4 53%,#8752c5 88%,#c863fc); }
 .landing-inventory::after { inset: 1px; z-index: -1; background: linear-gradient(180deg,#1f1434,#100b1b 80%); }
+#levi-project-map .landing-inventory:has(#portfolio-directory[open]) {
+  padding-block-end: 1.15rem;
+  padding-inline: max(1rem, 5%);
+}
+.landing-inventory:has(#portfolio-directory[open])::before,
+.landing-inventory:has(#portfolio-directory[open])::after {
+  clip-path: polygon(4% 0,96% 0,100% 14px,100% calc(100% - 14px),96% 100%,4% 100%,0 calc(100% - 14px),0 14px);
+}
 .banner-art .hero-vortex { inset: 0 0 auto; width:100%; height:auto; aspect-ratio: 1280 / 720; }
 .hero-vortex .vortex-star { left: 50.9%; top: 42.8%; margin-left: calc(var(--size) / -2); margin-top: calc(var(--size) / -2); }
 </style>
