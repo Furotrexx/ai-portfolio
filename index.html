@@ -249,13 +249,6 @@ body > .journey-nav {
   white-space: nowrap;
 }
 .journey-nav .return-to-map { color: var(--accent); font-size: .83rem; white-space: nowrap; }
-/* The homepage only offers Forward when there is a real destination. */
-body > .journey-nav[data-home] {
-  left: auto; right: max(.5rem, calc((100% - 77rem) / 2));
-  transform: none; width: min(15rem, calc(100% - 1rem));
-  grid-template-columns: minmax(0, 1fr);
-}
-.journey-nav[data-home] :is(#nav-back, #nav-map, .current-project-title) { display: none; }
 #levi-project-map.has-journey-bar { padding-top: calc(4.4rem + env(safe-area-inset-top, 0px)); }
 .breadcrumb li { color: #a1afc1; }
 .breadcrumb li[aria-current] { font-weight: 700; }
@@ -2202,8 +2195,7 @@ function renderDirections(active, heading) {
   setDirection(backButton, back);
   setDirection(forwardButton, forward);
   fixedMapButton.disabled = active.id === mapId;
-  navigation.toggleAttribute('data-home', active.id === mapId);
-  navigation.hidden = active.id === mapId && !forward;
+  navigation.hidden = active.id === mapId;
   map.classList.toggle('has-journey-bar', !navigation.hidden);
   if (navigation.parentElement !== document.body) document.body.append(navigation);
 }
