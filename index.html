@@ -321,6 +321,34 @@
   }
 }
 </style>
+<style>
+/* Match the individual badge's chrome silhouette; leave the group frame intact. */
+@media (max-width: 620px), (max-width: 1040px) and (max-height: 520px) and (orientation: landscape) and (any-pointer: coarse) {
+  .portfolio-banner .banner-hotspots .badge-icon {
+    clip-path: polygon(24% 4%, 76% 4%, 100% 45%, 76% 99%, 24% 99%, 0 45%);
+  }
+  .portfolio-banner .banner-hotspot:is(:hover,:active,:focus-visible) {
+    background: none; outline: none; filter: none;
+  }
+  .portfolio-banner .banner-hotspot:is(:active,:focus-visible) .badge-icon { filter: brightness(1.4) saturate(1.2); }
+  .portfolio-banner .banner-hotspot:focus-visible { filter: drop-shadow(0 0 5px #e6bdff); }
+}
+@media (min-width: 621px) {
+  .portfolio-banner .banner-hotspot:is(:hover,:focus-visible) {
+    clip-path: polygon(24% 2%, 76% 2%, 100% 47%, 76% 98%, 24% 98%, 0 47%);
+  }
+}
+</style><style>
+#levi-project-map .landing-inventory { border-top: 0; position: relative; isolation: isolate; padding: .53rem .5rem .32rem; }
+.landing-inventory::before, .landing-inventory::after {
+  content: ""; position: absolute; pointer-events: none;
+  clip-path: polygon(4% 0,96% 0,100% 26%,100% 74%,96% 100%,4% 100%,0 74%,0 26%);
+}
+.landing-inventory::before { inset: 0; z-index: -2; background: linear-gradient(105deg,#ac53f9,#5e4ba8 33%,#59d6f4 53%,#8752c5 88%,#c863fc); }
+.landing-inventory::after { inset: 1px; z-index: -1; background: linear-gradient(180deg,#1f1434,#100b1b 80%); }
+.banner-art .hero-vortex { inset: 0 0 auto; width:100%; height:auto; aspect-ratio: 1280 / 720; }
+.hero-vortex .vortex-star { left: 50.9%; top: 42.8%; margin-left: calc(var(--size) / -2); margin-top: calc(var(--size) / -2); }
+</style>
 </head><body><style>:root {
   color-scheme: dark;
   --bg: #100b1b;
@@ -2351,14 +2379,7 @@ function parentOf(id) {
   return id.includes('/') ? id.slice(0, id.lastIndexOf('/')) : mapId;
 }
 
-function routeTo(id) {
-  const path = [id];
-  if (id !== landingId) {
-    while (path[0] !== mapId) path.unshift(parentOf(path[0]));
-    path.unshift(landingId);
-  }
-  return path.map(folder => ({id: folder, scroll: 0, rows: []}));
-}
+function entryFor(id, from = null) { return {id, scroll: 0, rows: [], from}; }
 
 function urlFor(id) {
   const url = new URL(location.href);
@@ -2378,17 +2399,29 @@ for (const link of map.querySelectorAll('a.node, a.jump:not([data-shortcut])')) 
   link.replaceWith(inactive);
 }
 
-const requested = nativeHistory ? location.hash.slice(1) || landingId : landingId;
 const creativeRowId = 'creative-projects-row';
-const initial = requested === creativeRowId ? mapId : views.has(requested) ? requested : landingId;
-const saved = nativeHistory ? history.state : null;
-const savedTrail = saved?.id === initial && Array.isArray(saved.trail) &&
-  saved.trail.at(-1) === initial && saved.trail.every(id => views.has(id)) ? saved.trail : null;
-function entriesFromState(state) {
-  return state.trail.map((id, index) => ({id, scroll: 0, rows: [], from: state.origins?.[index]}));
+function readRoute() {
+  let requested = location.hash.slice(1);
+  try { requested = decodeURIComponent(requested); } catch {}
+  return requested || landingId;
+}
+function resolveView(route) {
+  return route === creativeRowId ? mapId : views.has(route) ? route : landingId;
 }
 
-const entries = savedTrail ? entriesFromState(saved) : routeTo(initial);
+const requested = nativeHistory ? readRoute() : landingId;
+const initial = resolveView(requested);
+const saved = nativeHistory ? history.state : null;
+function validState(state) {
+  return state?.projectMap === 2 && Array.isArray(state.trail) &&
+    state.index === state.trail.length - 1 && state.trail.at(-1) === state.id &&
+    state.trail.every(id => views.has(id));
+}
+function entriesFromState(state) {
+  return state.trail.map((id, index) => entryFor(id, state.origins?.[index] ?? null));
+}
+
+const entries = validState(saved) && saved.id === initial ? entriesFromState(saved) : [entryFor(initial)];
 let cursor = entries.length - 1;
 if (nativeHistory) history.scrollRestoration = 'manual';
 
@@ -2397,15 +2430,13 @@ function writeHistory(index, replace = false) {
   const branch = entries.slice(0, index + 1);
   const trail = branch.map(entry => entry.id);
   const origins = branch.map(entry => entry.from ?? null);
-  const state = {projectMap: true, id, index, trail, origins};
+  const state = {projectMap: 2, id, index, trail, origins};
   if (replace) history.replaceState(state, '', urlFor(id));
   else history.pushState(state, '', urlFor(id));
 }
 
-if (nativeHistory && (!history.state?.projectMap || history.state.id !== initial)) {
-  writeHistory(0, true);
-  for (let i = 1; i <= cursor; i++) writeHistory(i);
-}
+// A deep link is the current visit, not a series of visits to its ancestors.
+if (nativeHistory && (!validState(saved) || saved.id !== initial)) writeHistory(cursor, true);
 
 function neighbor(delta) {
   const current = entries[cursor].id;
@@ -2475,26 +2506,14 @@ const cardsBySource = new Map([...routeLinks.keys()]
   .map(link => [sourceOf(link), link]));
 let highlightedCard = null;
 
-function currentSlide() {
-  const card = cardsBySource.get(entries[cursor].from);
-  const row = card?.closest('.tile-grid');
-  if (entries[cursor - 1]?.id !== mapId || !projectStrips.has(row)) return null;
-  const cards = [...row.querySelectorAll('a.jump')];
-  return {cards, index: cards.indexOf(card)};
-}
-
 function renderDirections(active, heading) {
-  const slide = currentSlide();
-  const destination = step => {
-    if (!slide) return neighbor(step);
-    const card = slide.cards[slide.index + step];
-    return card ? {id: routeLinks.get(card).slice(1)} : null;
-  };
-  const back = destination(-1);
-  const forward = destination(1);
+  const prior = neighbor(-1);
+  const parent = active.id !== landingId && active.id !== mapId ? {id: parentOf(active.id)} : null;
+  const back = prior ?? parent;
+  const forward = neighbor(1);
   currentProjectTitle.textContent = heading?.textContent.trim() ?? active.dataset.title;
-  backButton.querySelector('.direction-label').textContent = slide ? '← Previous card' : '← Back';
-  forwardButton.querySelector('.direction-label').textContent = slide ? 'Next card →' : 'Forward →';
+  backButton.querySelector('.direction-label').textContent = !prior && parent ? '↑ Parent' : '← Back';
+  forwardButton.querySelector('.direction-label').textContent = 'Forward →';
   setDirection(backButton, back);
   setDirection(forwardButton, forward);
   fixedMapButton.disabled = active.id === mapId;
@@ -2570,19 +2589,12 @@ fixedMapButton.addEventListener('click', () => {
   if (previousMapIndex >= 0) move(previousMapIndex - cursor);
   else enter(mapId, null);
 });
-for (const [button, step] of [[backButton, -1], [forwardButton, 1]]) {
-  button.addEventListener('click', () => {
-    const slide = currentSlide();
-    if (!slide) return move(step);
-    const card = slide.cards[slide.index + step];
-    if (!card) return;
-    entries.splice(cursor, entries.length, {
-      id: routeLinks.get(card).slice(1), scroll: 0, rows: [], from: sourceOf(card)
-    });
-    if (nativeHistory) writeHistory(cursor, true);
-    render(true);
-  });
-}
+backButton.addEventListener('click', () => {
+  if (neighbor(-1)) return move(-1);
+  const current = entries[cursor].id;
+  if (current !== landingId && current !== mapId) enter(parentOf(current), null);
+});
+forwardButton.addEventListener('click', () => move(1));
 window.addEventListener('scroll', rememberPosition, {passive: true});
 for (const row of document.querySelectorAll('.tile-grid')) {
   row.addEventListener('scroll', () => {
@@ -2593,7 +2605,7 @@ for (const row of document.querySelectorAll('.tile-grid')) {
 function enter(id, link) {
   rememberPosition();
   const from = routeLinks.has(link) ? sourceOf(link) : null;
-  entries.splice(cursor + 1, entries.length, {id, scroll: 0, rows: [], from});
+  entries.splice(cursor + 1, entries.length, entryFor(id, from));
   cursor++;
   if (nativeHistory) writeHistory(cursor);
   render(true);
@@ -2638,17 +2650,33 @@ document.addEventListener('click', event => {
   enter(id, link);
 });
 
-window.addEventListener('popstate', event => {
-  const state = event.state;
-  if (!state?.projectMap || !views.has(state.id)) return;
-  if (entries[state.index]?.id === state.id) {
-    cursor = state.index;
-  } else {
-    const trail = state.trail ? entriesFromState(state) : routeTo(state.id);
-    entries.splice(0, entries.length, ...trail);
-    cursor = entries.length - 1;
+function syncUrl(state) {
+  if (!nativeHistory) return;
+  const route = readRoute();
+  const id = resolveView(route);
+  if (validState(state) && state.id === id) {
+    if (state.trail.every((entry, index) => entries[index]?.id === entry && (entries[index]?.from ?? null) === (state.origins?.[index] ?? null))) {
+      cursor = state.index;
+    } else {
+      entries.splice(0, entries.length, ...entriesFromState(state));
+      cursor = entries.length - 1;
+    }
+    render(true);
+    return;
   }
+  // A pasted or externally followed fragment may have no app-owned history state.
+  if (entries[cursor].id !== id) {
+    rememberPosition();
+    entries.splice(cursor + 1, entries.length, entryFor(id));
+    cursor++;
+  }
+  writeHistory(cursor, true);
   render(true);
+  if (route === creativeRowId) showCreativeProjects();
+}
+window.addEventListener('popstate', event => syncUrl(event.state));
+window.addEventListener('hashchange', () => {
+  if (!validState(history.state) || history.state.id !== resolveView(readRoute())) syncUrl(history.state);
 });
 
 render(false);
