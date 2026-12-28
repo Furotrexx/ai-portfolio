@@ -1,5 +1,9 @@
 # Change log
 
+## 2026-12-28 · Gmorph page added
+
+- Added `gmorph/index.html` and `gmorph/icon.png`, a music-reactive visualizer that runs in the browser. No existing page changed, and the portfolio does not link to it yet.
+
 ## 2026-12-28 · Repository rules, revision 1
 
 - Published the agent entry questions, eleven commitments and ten governance rules. Linked the same policy from the README and the agent and Claude instruction files.
