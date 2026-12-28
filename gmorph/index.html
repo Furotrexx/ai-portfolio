@@ -466,18 +466,25 @@
   .mix-layers button{position:relative;border:1px solid var(--line);
     background:var(--panel2);color:var(--muted);border-radius:999px;
     padding:9px 14px 9px 13px;font-weight:750;font-size:13.5px}
-  .mix-layers button .mix-badge{display:none;margin-left:7px;
+  .shape-hint{flex-basis:100%;font-size:12.5px;color:#a99fc4;margin-top:2px}
+  #shapeSeg button.maxed{opacity:.5}
+  .mix-pills button .mix-badge,.mix-layers button .mix-badge{display:none;margin-left:7px;
     background:#04141a;color:var(--cyan);border-radius:999px;
     padding:1px 7px;font-size:11px;font-weight:900;vertical-align:1px}
   .mix-layers button.active{color:#fff;border-color:transparent;
     background:linear-gradient(120deg,#8b2bff,#2979ff 55%,#00b8d9);
     box-shadow:0 0 14px rgba(0,229,255,.35)}
-  .mix-layers button.active .mix-badge{display:inline-block}
+  .mix-pills button.active .mix-badge,.mix-layers button.active .mix-badge{display:inline-block}
+  .mix-pills button.active .mix-badge:empty{display:none}
   .mix-layers button.maxed{opacity:.45}
-  .mix-channels{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));
+  .mix-channels{display:grid;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));
     gap:8px;margin-top:11px}
-  .mix-channel{display:flex;align-items:center;gap:9px;border:1px solid var(--line);
+  .mix-channel{display:flex;flex-wrap:wrap;align-items:center;gap:9px;border:1px solid var(--line);
     background:rgba(13,7,24,.72);border-radius:13px;padding:7px 10px}
+  .ch-blend{flex:1 0 100%;display:flex;gap:5px;flex-wrap:wrap}
+  .ch-blend button{flex:1 1 auto;min-height:36px;padding:6px 9px;font-size:12.5px;border-radius:999px}
+  .ch-light{flex:1 0 100%;display:flex;align-items:center;gap:9px;min-height:36px;font-size:13px;cursor:pointer}
+  .mix-channel .ch-light input{flex:0 0 auto;min-width:0;width:22px;height:22px;accent-color:var(--cyan)}
   .mix-channel .ch-num{flex:0 0 auto;width:24px;height:24px;border-radius:50%;
     display:flex;align-items:center;justify-content:center;font-size:12px;
     font-weight:900;color:#04141a;background:var(--cyan)}
@@ -555,6 +562,21 @@
   .presets button{border:1px solid rgba(0,229,255,.4);background:transparent;color:var(--cyan);
     border-radius:999px;padding:8px 14px;font-weight:700;font-size:13.5px}
   .presets button:active{background:rgba(0,229,255,.14)}
+  /* explanations stay folded until wanted */
+  details.why{margin-top:9px}
+  details.why>summary{display:inline-flex;align-items:center;gap:7px;min-height:36px;padding:4px 12px 4px 8px;border:1px solid var(--line);border-radius:999px;
+    color:var(--muted);font-size:12.5px;font-weight:750;cursor:pointer;list-style:none;-webkit-user-select:none;user-select:none}
+  details.why>summary::-webkit-details-marker{display:none}
+  details.why>summary::before{content:"?";display:inline-grid;place-items:center;width:19px;height:19px;border-radius:50%;background:rgba(255,255,255,.10);color:var(--chrome);font-size:12px;font-weight:900}
+  details.why[open]>summary::before{content:"×"}
+  details.why>summary:hover,details.why>summary:focus-visible{color:var(--cyan)}
+  .status.fold,.cc-status.fold{cursor:pointer;display:flex;gap:8px;align-items:baseline}
+  .fold>.fold-t{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .fold.open>.fold-t{white-space:normal}
+  .fold::after{content:"more";color:var(--cyan);font-weight:750;font-size:12px;flex:none}
+  .fold.open::after{content:"less"}
+  .fold.fits::after{content:none}
+  .cc-smoke{margin-top:10px}
   /* ---------- closed captions ---------- */
   .captions{margin-top:10px;background:var(--panel);border:1px solid var(--line);
     border-radius:18px;padding:12px}
@@ -711,13 +733,13 @@
     </div>
     <div class="eq-presets" id="eqPresets" role="group" aria-label="EQ preset"></div>
     <div class="eq-barsliders" id="eqSliders" role="group" aria-label="EQ band levels — drag a bar to set its level"></div>
-    <div class="eq-note"><b>Drag a bar's handle</b> — the bars are the sliders, and the glow
+    <details class="why"><summary>What each band does</summary><div class="eq-note"><b>Drag a bar's handle</b> — the bars are the sliders, and the glow
       inside each one is that band's live level in the music. A bar only moves by
       dragging, from where it already sits — a stray tap changes nothing
       (double-tap a bar to reset it to 0 dB). Every band drives its own layer of the pattern:
       <b>SUB</b> rocks the whole pattern, <b>BASS</b> the skeleton, <b>LOW MID / MID</b> the morph,
       <b>HIGH</b> the fine detail, <b>AIR</b> the sparkle. A band that drops out of the
-      music drops out of the picture — and slams back in when it returns.</div>
+      music drops out of the picture — and slams back in when it returns.</div></details>
   </section>
 
   <section class="deck controls" aria-label="Fractal controls">
@@ -755,6 +777,10 @@
         <button data-layer="tree" aria-label="Mix: Tree" title="Snowflake Tree fractal">Tree<span class="mix-badge"></span></button>
         <button data-layer="sierpinski" aria-label="Mix: Sierpiński" title="Sierpiński Morph fractal">Sierpiński<span class="mix-badge"></span></button>
         <button data-layer="orbit" aria-label="Mix: Orbit" title="Orbit Circles fractal">Orbit<span class="mix-badge"></span></button>
+        <button data-layer="julia" aria-label="Mix: Julia" title="Julia set — melts and reshapes with the music">Julia<span class="mix-badge"></span></button>
+        <button data-layer="mandel" aria-label="Mix: Mandelbrot" title="Mandelbrot set — dives into the edge and back out">Mandelbrot<span class="mix-badge"></span></button>
+        <button data-layer="koch" aria-label="Mix: Koch Snowflake" title="Koch Snowflake — every edge grows more edges">Koch Snowflake<span class="mix-badge"></span></button>
+        <button data-layer="dragon" aria-label="Mix: Dragon Curve" title="Dragon Curve — folds like a strip of paper">Dragon Curve<span class="mix-badge"></span></button>
         <button data-layer="polygons" aria-label="Mix: Polygons" title="Breakaway Polygons — feedback family">Polygons<span class="mix-badge"></span></button>
         <button data-layer="dancer" aria-label="Mix: Line Dancer" title="Line Dancer — feedback family">Line Dancer<span class="mix-badge"></span></button>
         <button data-layer="bars" aria-label="Mix: Bouncing Bars" title="Bouncing Bars — feedback family">Bouncing Bars<span class="mix-badge"></span></button>
@@ -762,7 +788,7 @@
         <button data-layer="echo" aria-label="Mix: Fractal Echo" title="Fractal Echo — the picked Shape fractal through the feedback trails">Fractal Echo<span class="mix-badge"></span></button>
       </div>
       <div class="mix-channels" id="mixChannels" aria-label="Mix channel levels"></div>
-      <div class="mix-note">Tap up to <b>four</b> visuals — fractals and the feedback family together, any combination. The number is the stack order, first pick at the back. <b>Overlay</b> runs them all at once; <b>Morph</b> melts each one smoothly into the next through the trails. Each channel fader sets that visual's level in the mix. <b>Double-tap a pill</b> to shift straight to that visual solo — Tree, any shape, any visual. The <b>Shape</b> pills below always shift the shape on screen, mix or no mix.</div>
+      <details class="why"><summary>How mixing works</summary><div class="mix-note">Tap up to <b>four</b> visuals — fractals and the feedback family together, any combination. The number is the stack order, first pick at the back. <b>Overlay</b> runs them all at once; <b>Morph</b> melts each one smoothly into the next through the trails. Each channel fader sets that visual's level in the mix. <b>Double-tap a pill</b> to shift straight to that visual solo — Tree, any shape, any visual. The <b>Shape</b> buttons below work the same way and layer with everything here. Each channel also has a blend: <b>Add</b> glows where shapes cross, <b>Screen</b> is softer, <b>Difference</b> flips colors at the crossings, <b>Multiply</b> and <b>Subtract</b> cut shapes in dark. With <b>Light behind</b> on, a soft light fades up so the cut shapes show, then fades back to neon.</div></details>
     </div>
 
     <div class="feedback-panel" id="feedbackPanel" hidden>
@@ -830,7 +856,7 @@
           <input type="range" id="picKeyFeather" min="0" max="100" step="1" value="40" aria-label="Background key edge feather — how soft the cut-out edge is">
         </div>
       </div>
-      <div class="vidpic-note">A video loaded here loops <b>behind the effects</b> for the whole song — a 10-second clip never runs out. No clip handy? <b>Logo loop example</b> is Levi's LB logo dance loop, built in as a silent backdrop that rides over any song. <b>Kaleidoscope morph</b> folds it into the fractals and every so often pulls to the <b>real video in the center</b> so you can make out what's in it; the fractal colors bounce off the video's own colors. <b>Steady stream</b> plays it through like a music video with the effects worked in over the top. The Test video and any video loaded as the song show behind the effects too — <b>Mute video audio</b> silences that video while it keeps playing, the fractals still dancing to its sound, and a separate song is untouched (a backdrop always loops silently). Pictures keep <b>fuzzy edges</b> — nothing squarish — with a color-changing neon trail dragging off them as they hang and move around the center. <b>Transparency</b> fades the whole photo layer so the fractals show through — load a logo and dial it ghostly. And a logo doesn't need to be made with a transparent background: <b>Logo bg · Auto</b> spots a solid background and keys it out so the logo floats clean over the fractals (force <b>Black</b> or <b>White</b> if Auto misses it, and ride <b>Key strength</b> / <b>Edge feather</b> to clean the cut). Logos already made transparent keep their transparency on top of all that.</div>
+      <details class="why"><summary>How video and pictures work</summary><div class="vidpic-note">A video loaded here loops <b>behind the effects</b> for the whole song — a 10-second clip never runs out. No clip handy? <b>Logo loop example</b> is Levi's LB logo dance loop, built in as a silent backdrop that rides over any song. <b>Kaleidoscope morph</b> folds it into the fractals and every so often pulls to the <b>real video in the center</b> so you can make out what's in it; the fractal colors bounce off the video's own colors. <b>Steady stream</b> plays it through like a music video with the effects worked in over the top. The Test video and any video loaded as the song show behind the effects too — <b>Mute video audio</b> silences that video while it keeps playing, the fractals still dancing to its sound, and a separate song is untouched (a backdrop always loops silently). Pictures keep <b>fuzzy edges</b> — nothing squarish — with a color-changing neon trail dragging off them as they hang and move around the center. <b>Transparency</b> fades the whole photo layer so the fractals show through — load a logo and dial it ghostly. And a logo doesn't need to be made with a transparent background: <b>Logo bg · Auto</b> spots a solid background and keys it out so the logo floats clean over the fractals (force <b>Black</b> or <b>White</b> if Auto misses it, and ride <b>Key strength</b> / <b>Edge feather</b> to clean the cut). Logos already made transparent keep their transparency on top of all that.</div></details>
     </div>
 
     <div class="vs-panel" id="vsPanel" aria-label="Vortex and Spin Cycle — whole-screen motion">
@@ -920,7 +946,36 @@
       </div>
       <div class="sliders" id="crSliders"></div>
 
-      <div class="vs-note">Mix and match them — <b>Vortex</b> pulling everything into the center while <b>Spin Cycle</b> swirls the whole picture the other way, <b>Creeper</b> inching forward and jumping back underneath it all. They ride on top of whatever the Mix Board is running, fractals and feedback family alike, and My Presets captures them. Spin never dissolves or pulls anything back — pure rotation; turn it off and the picture eases itself upright.</div>
+      <div class="vs-subhead">
+        <span class="vs-name">Snake <span>· slither through the screen</span></span>
+        <button class="pill-btn" id="snSwitchBtn" aria-pressed="false" title="Every pass of the snake brings the next fractal, visual or picture">Switch: off</button>
+      </div>
+      <div class="vs-row">
+        <span class="seg-label">Snake</span>
+        <div class="seg" id="snModeSeg" role="group" aria-label="Snake">
+          <button data-snmode="off" class="active" title="No snake">Off</button>
+          <button data-snmode="whole" title="The whole picture slithers">Whole picture</button>
+          <button data-snmode="trail" title="A trail of fractals follows the head">Fractal trail</button>
+          <button data-snmode="inside" title="Full screen: you ride down the inside of the snake">Inside the snake</button>
+          <button data-snmode="columns" title="Full screen: the camera flies through columns that change shape">Fly through columns</button>
+        </div>
+      </div>
+      <div class="vs-row" id="snRouteRow" hidden>
+        <span class="seg-label">Route</span>
+        <div class="seg" id="snRouteSeg" role="group" aria-label="Where the snake goes">
+          <button data-snroute="random" class="active" title="A different way every pass">Random</button>
+          <button data-snroute="weave" title="Stays up front, side to side">Side to side</button>
+          <button data-snroute="front" title="Winds out of the center toward you">Center to front</button>
+          <button data-snroute="corner" title="From a front corner, through the center, off into the back">Corner to back</button>
+          <button data-snroute="stop" title="Rises from a point in the back and settles in the center">Back, stops in center</button>
+          <button data-snroute="meet" title="A trail comes from the back, meets the fractal in the middle, and slithers away">Trail meets center</button>
+          <button data-snroute="through" title="From the back, through the center, and keeps going">Back, straight through</button>
+        </div>
+      </div>
+      <label class="vs-row" id="snSteadyRow" hidden title="What the snake carries sits dead still in the middle while everything moves around it"><input type="checkbox" id="snSteady"> <span>Hold the center still</span></label>
+      <div class="sliders" id="snSliders"></div>
+
+      <details class="why"><summary>How these work</summary><div class="vs-note">Mix and match them — <b>Vortex</b> pulling everything into the center while <b>Spin Cycle</b> swirls the whole picture the other way, <b>Creeper</b> inching forward and jumping back underneath it all. <b>Snake</b> slithers the picture, or a trail of fractals, through the depth of the screen; <b>Inside the snake</b> and <b>Fly through columns</b> take the whole screen. <b>Switch</b> brings a new visual or picture on every pass, and <b>Trail before next</b> sets how long the old one trails behind before the next takes over. <b>Hold the center still</b> keeps what the snake carries dead still in the middle while everything moves around it. They ride on top of whatever the Mix Board is running, fractals and feedback family alike, and My Presets captures them. Spin never dissolves or pulls anything back — pure rotation; turn it off and the picture eases itself upright.</div></details>
     </div>
 
     <div class="random-panel" id="randomPanel">
@@ -946,12 +1001,17 @@
 
     <div class="pick-row">
       <span class="pick-label">Shape</span>
-      <div class="seg" id="shapeSeg" role="group" aria-label="Fractal shape">
-        <button data-shape="bloom" class="active" title="Kaleido Bloom">Bloom</button>
-        <button data-shape="tree" title="Snowflake Tree">Tree</button>
-        <button data-shape="sierpinski" title="Sierpiński Morph">Sierpiński</button>
-        <button data-shape="orbit" title="Orbit Circles">Orbit</button>
+      <div class="seg mix-pills" id="shapeSeg" role="group" aria-label="Fractal shape">
+        <button data-shape="bloom" class="active" title="Kaleido Bloom">Bloom<span class="mix-badge"></span></button>
+        <button data-shape="tree" title="Snowflake Tree">Tree<span class="mix-badge"></span></button>
+        <button data-shape="sierpinski" title="Sierpiński Morph">Sierpiński<span class="mix-badge"></span></button>
+        <button data-shape="orbit" title="Orbit Circles">Orbit<span class="mix-badge"></span></button>
+        <button data-shape="julia" title="Julia set — melts and reshapes with the music">Julia<span class="mix-badge"></span></button>
+        <button data-shape="mandel" title="Mandelbrot set — dives into the edge and back out">Mandelbrot<span class="mix-badge"></span></button>
+        <button data-shape="koch" title="Koch Snowflake — every edge grows more edges">Koch Snowflake<span class="mix-badge"></span></button>
+        <button data-shape="dragon" title="Dragon Curve — folds like a strip of paper">Dragon Curve<span class="mix-badge"></span></button>
       </div>
+      <span class="shape-hint" id="shapeHint" aria-live="polite">Tap to layer, up to four. Double-tap for just that one.</span>
     </div>
     <div class="pick-row">
       <span class="pick-label">Palette</span>
@@ -1003,7 +1063,7 @@
         <button class="pill-btn" id="openOutputBtn" title="Open a visuals-only window — drag it to the TV, then click it for fullscreen there">Open output window</button>
         <button class="pill-btn" id="tvFullBtn" title="Put the visuals on the TV or second display while the controls stay on this screen — then click them once there for fullscreen">Send to TV / 2nd screen</button>
       </div>
-      <div class="output-note">DJ-booth style: the <b>output window</b> is nothing but Gmorph — drag it onto the TV and click it (or press <b>F</b>) for fullscreen there, while every control stays live on this surface. On a laptop with a second display, <b>Fullscreen on TV</b> sends the visuals straight there. Mirroring from iPad/iPhone instead? Hit ⛶ fullscreen here — it melts to pure visuals, nothing but the fractal on the big screen.</div>
+      <details class="why"><summary>How to get it on the TV</summary><div class="output-note">DJ-booth style: the <b>output window</b> is nothing but Gmorph — drag it onto the TV and click it (or press <b>F</b>) for fullscreen there, while every control stays live on this surface. On a laptop with a second display, <b>Fullscreen on TV</b> sends the visuals straight there. Mirroring from iPad/iPhone instead? Hit ⛶ fullscreen here — it melts to pure visuals, nothing but the fractal on the big screen.</div></details>
     </div>
 
     <div class="options-readout" id="optionsReadout" hidden aria-label="Options readout">
@@ -1038,18 +1098,19 @@
         <button data-ccsize="28">A++</button>
         <button data-ccsize="36">A+++</button>
       </div>
-      <button class="src-btn active" id="wordMorphBtn" aria-pressed="true" title="Fractal words — captions appear only as words forming out of the fractal, no caption box. Turn this off for a plain caption box instead.">Fractal words</button>
       <button class="src-btn active" id="soundCuesBtn" aria-pressed="true">Sound cues</button>
       <button class="src-btn" id="ccMicBtn" aria-pressed="false" title="Transcribe via the mic — tap again while it's on to turn it off">Transcribe song via mic</button>
       <button class="src-btn" id="ccSaveBtn" hidden title="Save these words with their times as a .lrc file. Fix any wrong word in it and load it back">Save words (.lrc)</button>
       <button class="src-btn" id="captionFileBtn" aria-pressed="false" title="Load a caption / lyrics file — tap again while one is loaded to turn it off">Caption / lyrics file…</button>
       <input type="file" id="captionInput" accept=".vtt,.srt,.lrc,.txt,text/vtt,text/plain" hidden>
     </div>
+    <div class="vs-row cc-smoke"><span class="seg-label">Smoke</span><div class="seg" id="wordStyleSeg" role="group" aria-label="How the words form and leave"></div></div>
     <form class="cc-type" id="ccTypeForm">
       <input type="text" id="ccTypeInput" autocomplete="off"
              placeholder="Type words — watch the fractal become them…"
              aria-label="Type words for the fractal to morph into">
       <button class="src-btn" type="submit">Morph words</button>
+      <button class="src-btn" type="button" id="ccAgainBtn" hidden title="Show the last words again">Again</button>
     </form>
     <div class="cc-route" id="ccRoute" hidden></div>
     <div class="cc-status" id="ccStatus">CC off, clean fractal — tap the <b>CC</b> pill by the player and <b>Her Name Is Music</b> captions itself, word by word forming out of the fractal.</div>
@@ -1095,7 +1156,8 @@
     </div>
   </section>
 
-  <p class="foot"><b>Created by Levi Brown / dJLb.</b> Touch controls: ideas by Levi Brown. Fractal captions for deaf listeners: ideas by Levi Brown. Built-in song: <b>Her Name Is Music</b> — Levi Brown / dJLb, 4:18, with Levi's lyrics timed to the vocal for CC — each line's words are paced across that line's actual time on the vocal, so the forming word lands on the sung word. The <b>WobbleVerb breakbeat</b> loop — F minor, 127 BPM — is built in too, next to it in Load, along with a <b>Test video</b> (the Her Name Is Music cover loop with sound) for trying the video feature without a file; <b>Chop video into pictures</b> turns that video — or one you loaded — into stills for the picture feature. <b>MP3 · WAV · AAC · Apple Lossless (.m4a)</b> · video · pictures rebuilt one by one from fragments mixed up all around the outside edges — each piece knocking its way in from the back to the front while the waiting fragments shift out of its way — then disintegrating into the background. Full RGB scale throughout, with 3D depth everywhere — rings, pictures and shapes swell bright as they come to the front of the screen and shrink, dim and fuzz as they recede to the back, with no constant dot sitting in the middle. The display up top stays frozen while the deck underneath scrolls — flicks stop inside the program. EQ presets (Jazz, Bass Pump, Pop, Electro, Dubstep, Breaks) shape the sound and the pattern band by band — and the EQ bars themselves are the sliders: drag a bar's handle from where it sits (a stray tap won't move it), its glow is that band's live level. The <b>Visual</b> picker adds a feedback family beside the fractals — <b>Polygons, Line Dancer, Bouncing Bars, Tunnel</b> and <b>Fractal Echo</b> — a MilkDrop-style throwback where the last frame zooms, spins, warps and hue-drifts instead of wiping, so shapes hit on the kick and leave ghosts; Trail Length, Warp, Zoom, Spin, Shape Count and Beat Punch ride underneath it. Tempo, peak and energy live in the options at the bottom of the controls, shown only when steady. One tap on play starts the sound. CC: embedded lyrics / caption files sync to the song; live transcription hears through the mic, so play the song aloud (not headphones). The first run is the clean fractal — CC and pictures stay off until you tap their pills by the opening player. The words show once — forming out of the fractal, no duplicate caption box (turn <b>Fractal words</b> off if you want the plain box instead; A–A+++ sizes the forming words). One play button at a time: it lives in the player, and ⛶ fullscreen is bottom right of the picture. In fullscreen every button and pill melts away until it's nothing but fractal — tap once and play/pause + exit fade in together for 3 seconds, double-tap to exit. Play the picture with your hands: <b>1 finger</b> drags to stir it like paint and drifts back when you let go; <b>2 fingers</b> pinch or push out to pull the picture in or push it out where you touch; <b>3 fingers</b> held or turned make a Big Swirl that spins out and settles; <b>4 fingers</b> freeze the picture so you can twist it — let go and it bursts, keeping your spin; <b>5 fingers</b> spread blow it apart to the corners, pulled in they implode it to one bright point, and a new picture grows back either way. Fingers can be added or lifted at any time, on every visual, in or out of fullscreen; while your hands are on the picture no new Vortex sweep starts, and the Spin Cycle holds still during a four-finger freeze. (On iPad, five fingers pulled in is also the system Home gesture — turn the iPad’s own multi-finger gestures off to use Implode.) The <b>Mix Board</b> combines up to four visuals at once — Bloom, Tree, Sierpiński and Orbit together with Polygons, Line Dancer, Bouncing Bars, Tunnel and Fractal Echo, any combination: <b>Overlay</b> stacks them all on screen in pick order with a level fader per channel, <b>Morph smoothly</b> melts each one into the next through the feedback trails at the speed you set; double-tap any pill to shift straight to that visual solo, and the Shape pills always shift the shape on screen. Whole-frame motion — trails, Vortex, Spin Cycle, Creeper — fuzzes out at the edges, so no square frame ever rides in or out around the shape. <b>My Presets</b> saves the whole look — mix, sliders, shape, palette, EQ, volume — under your own name on this device, ready to recall or delete, with download/import to carry them between surfaces. <b>TV output</b> opens a visuals-only window to drag onto the TV or second screen (click it, or press F, for fullscreen there) while every control stays live on the surface in your hands — DJ-booth style; where the browser allows, <b>Fullscreen on TV</b> sends the visuals straight to the second display. The <b>Vortex + Spin Cycle + Creeper</b> bar rides on top of any mix: <b>Vortex</b> sweeps the whole screen down into the center like a drain, or erupts it from the back center out toward the outsides — clockwise, counterclockwise or alternating, slow or fast, fired by seconds of calm, by BPM and bars (following the detected tempo when it is steady), or by kick/snare hits, with a Fire now button for the drop; <b>Spin Cycle</b> swirls the whole picture constant right, constant left, or timed right-rest-left by seconds or bars, or flips on kick/snare hits, pure rotation with nothing dissolved; <b>Creeper</b> is always creeping forward with little jumps backwards, or creeping backwards with little jumps forward, jump size and timing yours. Run all three together and they compose — vortex draining in while the spin turns against it and the creeper inches underneath — and My Presets captures the whole bar. Bouncing Bars reflect across a fuzzed waterline — no hard line where bar meets lake — with the gradient creeping slowly left across their faces, falling chunks changing colour on the way down, and a club-bass limiter that pulls a sub-heavy wall down off the edges so the thump keeps moving instead of standing solid. Every load-in toggles: tap <b>Pictures</b>, <b>Test video</b>, <b>Song / video</b>, the breakbeat, the mic, a caption file, or <b>TV output</b> again while it's lit and it turns off — nothing loaded, clean fractal — and tap it once more to bring it back. Video runs <b>behind the effects</b>: <b>Video backdrop…</b> loops a clip silently for the whole song — a 10-second clip never runs out — and <b>Logo loop example</b> (in Video + Pictures and in Load) is Levi's LB logo dance loop built in as a silent backdrop over any song, tap again to turn it off — and the Test video or a loaded video does the same with sound — <b>Mute video audio</b> (in Video + Pictures and in Load) takes that sound away while the video keeps playing and the fractals keep dancing to it, leaving a separate song untouched. <b>Kaleidoscope morph</b> folds the video into a kaleidoscope inside the fractals, morphing with them, and every cycle pulls to the <b>real video in the center</b> so you can make out what is in it; <b>Steady stream</b> plays it through like a music video with the effects worked in over the top; either way the fractal colors <b>bounce off the video's own colors</b>, sampled live. Pictures have <b>fuzzy edges</b> — nothing squarish in the frame — with a color-changing neon trail dragging off them as they hang and move around the center: <b>Assemble</b> reconstructs them one by one, <b>Connected trails</b> puts several photos out at once linked by neon. My Presets captures the video and picture modes too. <b>Transparency</b> fades the photo layer so the background shows through — fade a logo ghostly over the fractals — and <b>Logo bg</b> keys a solid background out of a logo that wasn't made transparent (Auto spots it from the corners, Black/White force it, Key strength and Edge feather clean the cut); logos already made with a transparent background keep theirs on top. My Presets captures the transparency and key settings too. ⤓ saves a still.</p>
+  <p class="foot"><b>Created by Levi Brown / dJLb.</b> Touch controls: ideas by Levi Brown. Fractal captions for deaf listeners: ideas by Levi Brown.</p>
+  <details class="why foot-why"><summary>About Gmorph and how everything works</summary><p class="foot">Built-in song: <b>Her Name Is Music</b> — Levi Brown / dJLb, 4:18, with Levi's lyrics timed to the vocal for CC — each line's words are paced across that line's actual time on the vocal, so the forming word lands on the sung word. The <b>WobbleVerb breakbeat</b> loop — F minor, 127 BPM — is built in too, next to it in Load, along with a <b>Test video</b> (the Her Name Is Music cover loop with sound) for trying the video feature without a file; <b>Chop video into pictures</b> turns that video — or one you loaded — into stills for the picture feature. <b>MP3 · WAV · AAC · Apple Lossless (.m4a)</b> · video · pictures rebuilt one by one from fragments mixed up all around the outside edges — each piece knocking its way in from the back to the front while the waiting fragments shift out of its way — then disintegrating into the background. Full RGB scale throughout, with 3D depth everywhere — rings, pictures and shapes swell bright as they come to the front of the screen and shrink, dim and fuzz as they recede to the back, with no constant dot sitting in the middle. The display up top stays frozen while the deck underneath scrolls — flicks stop inside the program. EQ presets (Jazz, Bass Pump, Pop, Electro, Dubstep, Breaks) shape the sound and the pattern band by band — and the EQ bars themselves are the sliders: drag a bar's handle from where it sits (a stray tap won't move it), its glow is that band's live level. The <b>Visual</b> picker adds a feedback family beside the fractals — <b>Polygons, Line Dancer, Bouncing Bars, Tunnel</b> and <b>Fractal Echo</b> — a MilkDrop-style throwback where the last frame zooms, spins, warps and hue-drifts instead of wiping, so shapes hit on the kick and leave ghosts; Trail Length, Warp, Zoom, Spin, Shape Count and Beat Punch ride underneath it. Tempo, peak and energy live in the options at the bottom of the controls, shown only when steady. One tap on play starts the sound. CC: embedded lyrics / caption files sync to the song; live transcription hears through the mic, so play the song aloud (not headphones). The first run is the clean fractal — CC and pictures stay off until you tap their pills by the opening player. The words show once — forming out of the fractal, no duplicate caption box (turn <b>Fractal words</b> off if you want the plain box instead; A–A+++ sizes the forming words). One play button at a time: it lives in the player, and ⛶ fullscreen is bottom right of the picture. In fullscreen every button and pill melts away until it's nothing but fractal — tap once and play/pause + exit fade in together for 3 seconds, double-tap to exit. Play the picture with your hands: <b>1 finger</b> drags to stir it like paint and drifts back when you let go; <b>2 fingers</b> pinch or push out to pull the picture in or push it out where you touch; <b>3 fingers</b> held or turned make a Big Swirl that spins out and settles; <b>4 fingers</b> freeze the picture so you can twist it — let go and it bursts, keeping your spin; <b>5 fingers</b> spread blow it apart to the corners, pulled in they implode it to one bright point, and a new picture grows back either way. Fingers can be added or lifted at any time, on every visual, in or out of fullscreen; while your hands are on the picture no new Vortex sweep starts, and the Spin Cycle holds still during a four-finger freeze. (On iPad, five fingers pulled in is also the system Home gesture — turn the iPad’s own multi-finger gestures off to use Implode.) The <b>Mix Board</b> combines up to four visuals at once — Bloom, Tree, Sierpiński and Orbit together with Polygons, Line Dancer, Bouncing Bars, Tunnel and Fractal Echo, any combination: <b>Overlay</b> stacks them all on screen in pick order with a level fader per channel, <b>Morph smoothly</b> melts each one into the next through the feedback trails at the speed you set; double-tap any pill to shift straight to that visual solo, and the Shape pills always shift the shape on screen. Whole-frame motion — trails, Vortex, Spin Cycle, Creeper — fuzzes out at the edges, so no square frame ever rides in or out around the shape. <b>My Presets</b> saves the whole look — mix, sliders, shape, palette, EQ, volume — under your own name on this device, ready to recall or delete, with download/import to carry them between surfaces. <b>TV output</b> opens a visuals-only window to drag onto the TV or second screen (click it, or press F, for fullscreen there) while every control stays live on the surface in your hands — DJ-booth style; where the browser allows, <b>Fullscreen on TV</b> sends the visuals straight to the second display. The <b>Vortex + Spin Cycle + Creeper</b> bar rides on top of any mix: <b>Vortex</b> sweeps the whole screen down into the center like a drain, or erupts it from the back center out toward the outsides — clockwise, counterclockwise or alternating, slow or fast, fired by seconds of calm, by BPM and bars (following the detected tempo when it is steady), or by kick/snare hits, with a Fire now button for the drop; <b>Spin Cycle</b> swirls the whole picture constant right, constant left, or timed right-rest-left by seconds or bars, or flips on kick/snare hits, pure rotation with nothing dissolved; <b>Creeper</b> is always creeping forward with little jumps backwards, or creeping backwards with little jumps forward, jump size and timing yours. Run all three together and they compose — vortex draining in while the spin turns against it and the creeper inches underneath — and My Presets captures the whole bar. Bouncing Bars reflect across a fuzzed waterline — no hard line where bar meets lake — with the gradient creeping slowly left across their faces, falling chunks changing colour on the way down, and a club-bass limiter that pulls a sub-heavy wall down off the edges so the thump keeps moving instead of standing solid. Every load-in toggles: tap <b>Pictures</b>, <b>Test video</b>, <b>Song / video</b>, the breakbeat, the mic, a caption file, or <b>TV output</b> again while it's lit and it turns off — nothing loaded, clean fractal — and tap it once more to bring it back. Video runs <b>behind the effects</b>: <b>Video backdrop…</b> loops a clip silently for the whole song — a 10-second clip never runs out — and <b>Logo loop example</b> (in Video + Pictures and in Load) is Levi's LB logo dance loop built in as a silent backdrop over any song, tap again to turn it off — and the Test video or a loaded video does the same with sound — <b>Mute video audio</b> (in Video + Pictures and in Load) takes that sound away while the video keeps playing and the fractals keep dancing to it, leaving a separate song untouched. <b>Kaleidoscope morph</b> folds the video into a kaleidoscope inside the fractals, morphing with them, and every cycle pulls to the <b>real video in the center</b> so you can make out what is in it; <b>Steady stream</b> plays it through like a music video with the effects worked in over the top; either way the fractal colors <b>bounce off the video's own colors</b>, sampled live. Pictures have <b>fuzzy edges</b> — nothing squarish in the frame — with a color-changing neon trail dragging off them as they hang and move around the center: <b>Assemble</b> reconstructs them one by one, <b>Connected trails</b> puts several photos out at once linked by neon. My Presets captures the video and picture modes too. <b>Transparency</b> fades the photo layer so the background shows through — fade a logo ghostly over the fractals — and <b>Logo bg</b> keys a solid background out of a logo that wasn't made transparent (Auto spots it from the corners, Black/White force it, Key strength and Edge feather clean the cut); logos already made with a transparent background keep theirs on top. My Presets captures the transparency and key settings too. ⤓ saves a still.</p></details>
   </div><!-- /scroll-deck -->
 </div>
 
@@ -1133,6 +1195,10 @@ var MIX_LAYER_DEFS=[
   {id:"tree",label:"Tree",family:"fractal"},
   {id:"sierpinski",label:"Sierpiński",family:"fractal"},
   {id:"orbit",label:"Orbit",family:"fractal"},
+  {id:"julia",label:"Julia",family:"fractal"},
+  {id:"mandel",label:"Mandelbrot",family:"fractal"},
+  {id:"koch",label:"Koch Snowflake",family:"fractal"},
+  {id:"dragon",label:"Dragon Curve",family:"fractal"},
   {id:"polygons",label:"Polygons",family:"feedback"},
   {id:"dancer",label:"Line Dancer",family:"feedback"},
   {id:"bars",label:"Bouncing Bars",family:"feedback"},
@@ -1141,7 +1207,18 @@ var MIX_LAYER_DEFS=[
 ];
 var MIX_LAYER_MAP={};
 MIX_LAYER_DEFS.forEach(function(d){ MIX_LAYER_MAP[d.id]=d; });
+/* how each layer blends with the ones under it (see "blend modes" below) */
+var BLENDS=[["normal","Normal"],["add","Add"],["screen","Screen"],["difference","Difference"],["multiply","Multiply"],["subtract","Subtract"]];
+var BLEND_OP={add:"lighter",screen:"screen",difference:"difference"};
+var mixBlends={}, mixLights={}, blendBuf={}, blendBase=null, blendBaseOn=null, inkDraw=false;
+var ink={v:0,phase:"off",t:0};
+var SN={k:0,q:0,run:null,ghost:null,bag:"",solo:false,spr:{},turn:0};
+var SN_FAR=.035, SN_NEAR=2.7;
+var SN_ROUTES=["weave","front","corner","stop","meet","through"];
+/* where on the route the next one sets off */
+var SN_HAND={front:.55,corner:.58,stop:.74,through:.62};
 var MIX_MAX=4;
+var FRACTAL_IDS=MIX_LAYER_DEFS.filter(function(d){return d.family==="fractal";}).map(function(d){return d.id;});
 var mixLayers=["bloom"];        /* ordered stack, 1..4 layer ids */
 var mixMode="overlay";          /* overlay|morph */
 var mixLevels={};               /* layer id -> 0..100 channel fader */
@@ -1248,6 +1325,7 @@ function rebuildVidPalette(){
 }
 rebuildVidPalette();
 function palColor(t,alpha){
+  if(inkDraw) return "rgba(238,232,246,"+alpha+")";
   var c=palRGB(palette,t);
   if(paletteBlend){
     var d=palRGB(paletteBlend.to,t), k=paletteBlend.t;
@@ -1817,7 +1895,17 @@ function stopDemo(){
 /* ---------------- transport ---------------- */
 var playBtn=$("playBtn"), statusEl=$("status");
 var loadToken=0, loadingFile=false, currentFile=null, artUrl=null, loadHideTimer=null;
-function setStatus(html){ statusEl.innerHTML=html; }
+/* messages keep to one line; tap to read the rest */
+function foldText(el,html){
+  var t=el.firstElementChild&&el.firstElementChild.className==="fold-t"?el.firstElementChild:null;
+  if(!t){ t=document.createElement("span"); t.className="fold-t"; if(html===undefined) html=el.innerHTML; el.innerHTML=""; el.appendChild(t); el.classList.add("fold"); el.setAttribute("role","button"); el.tabIndex=0;
+    var flip=function(e){ if(e.target.closest("a,button")||(e.type==="keydown"&&e.key!=="Enter"&&e.key!==" ")) return; if(e.type==="keydown"){ e.preventDefault(); e.stopPropagation(); } el.classList.toggle("open"); el.setAttribute("aria-expanded",el.classList.contains("open")?"true":"false"); foldFit(el); };
+    el.addEventListener("click",flip); el.addEventListener("keydown",flip); addEventListener("resize",function(){ foldFit(el); }); }
+  if(html!==undefined) t.innerHTML=html;
+  el.classList.remove("open"); el.setAttribute("aria-expanded","false"); foldFit(el);
+}
+function foldFit(el){ var t=el.firstElementChild; if(t&&!el.classList.contains("open")&&t.clientWidth) el.classList.toggle("fits",t.scrollWidth<=t.clientWidth+1); }
+function setStatus(html){ foldText(statusEl,html); }
 function esc(t){ return String(t).replace(/&/g,"&amp;").replace(/</g,"&lt;"); }
 var wakeLock=null, wakeAsk=false;
 function syncWake(){
@@ -2835,11 +2923,8 @@ document.addEventListener("keydown",function(e){
 /* shape / palette / presets */
 $("shapeSeg").addEventListener("click",function(e){
   var b=e.target.closest("button"); if(!b) return;
-  manualTakeover();
-  /* a Shape tap always shifts the shape on screen — solo it
-     changes straight to that shape, in a mix it swaps/brings
-     that shape to the front of the stack (see bringShapeToFront) */
-  bringShapeToFront(b.dataset.shape);
+  tapLayer(b.dataset.shape);
+  $("shapeHint").textContent=$("mixReadout").textContent;
 });
 $("paletteSeg").addEventListener("click",function(e){
   var b=e.target.closest("button"); if(!b) return;
@@ -2861,7 +2946,7 @@ $("presets").addEventListener("click",function(e){
   shape=pr.shape; palette=pr.palette;
   ["sensitivity","morph","depth","symmetry","twist","trails","glow","spin"].forEach(function(k){P[k]=pr[k];});
   refreshSliders();
-  Array.prototype.forEach.call($("shapeSeg").children,function(x){x.classList.toggle("active",x.dataset.shape===shape);});
+  syncShapeRow();
   Array.prototype.forEach.call($("paletteSeg").children,function(x){x.classList.toggle("active",x.dataset.palette===palette);});
   /* the preset's shape comes on screen too — solo it shifts
      straight to it, in a mix it takes the fractal slot */
@@ -2888,8 +2973,7 @@ var HARD_BEATS={slow:8,ride:4,wild:2}, HARD_SECS={slow:3.4,ride:1.9,wild:1.0};
 var GLIDE_SECS={slow:11,ride:6.5,wild:3.6}, GLIDE_BEATS={slow:24,ride:16,wild:8};
 
 function syncSegs(){
-  Array.prototype.forEach.call($("shapeSeg").children,function(x){
-    x.classList.toggle("active",x.dataset.shape===shape);});
+  syncShapeRow();
   Array.prototype.forEach.call($("paletteSeg").children,function(x){
     x.classList.toggle("active",x.dataset.palette===palette);});
 }
@@ -2923,7 +3007,8 @@ function randomLook(hard){
     vals.depth=clamp(base.depth+Math.round(Math.random()*2-1),2,8);
     vals.symmetry=clamp(base.symmetry+Math.round(Math.random()*4-2),3,12);
   }
-  return {key:key,name:PRESET_LABELS[key],shape:base.shape,palette:base.palette,vals:vals};
+  return {key:key,name:PRESET_LABELS[key],
+    shape:Math.random()<.5?base.shape:FRACTAL_IDS[Math.floor(Math.random()*FRACTAL_IDS.length)],palette:base.palette,vals:vals};
 }
 function applyLook(look){
   shape=look.shape; palette=look.palette; paletteBlend=null;
@@ -3074,31 +3159,49 @@ function bandEnergy(lo,hi){
 
 /* ---------------- canvas sizing ---------------- */
 var W=0,H=0,DPR=1;
-/* keeps it smooth: when frames run late for a few seconds the picture is
-   drawn a little softer. If that doesn't help, it goes back to sharp */
-var resScale=1, resT0=0, resN=0, resPrev=0, resBest=0, resHold=0, resStop=false;
+/* keeps it smooth. The picture starts light (about a million dots, however
+   sharp the screen is), gets sharper when there's time to spare, and
+   softer within a second or two when frames run late */
+var resScale=1, RES_START=1.05e6, RES_MIN=.45, rt=[], rtPrev=0, rtHold=0, rtTry=null, rtCeil=9, rtWait=30000, rtMiss=0;
 function setRes(s){
   var keep=null;
   try{ keep=document.createElement("canvas"); keep.width=canvas.width; keep.height=canvas.height; keep.getContext("2d").drawImage(canvas,0,0); }catch(e){}
   resScale=s; resize();
   if(keep) try{ ctx.save(); ctx.setTransform(1,0,0,1,0,0); ctx.drawImage(keep,0,0,canvas.width,canvas.height); ctx.restore(); }catch(e){}
 }
+function resDpr(w,h){
+  var top=Math.min(2,window.devicePixelRatio||1), base=Math.min(top,Math.sqrt(RES_START/Math.max(1,w*h)));
+  return Math.max(Math.min(top,RES_MIN),Math.min(top,base*resScale));
+}
 function watchSpeed(now){
-  if(resStop||document.visibilityState!=="visible"){ resT0=0; return; }
-  if(!resT0||now-resPrev>400){ resT0=now; resN=0; resPrev=now; return; }
-  resPrev=now; resN++;
-  if(now-resT0<3000) return;
-  var ms=(now-resT0)/resN; resT0=now; resN=0;
-  if(now<resHold) return;
-  if(resBest){                                   /* did the last step help? */
-    if(ms>resBest*.92){ resStop=true; setRes(Math.min(1,resScale/.8)); return; }
-    resBest=0;
+  var gap=now-rtPrev; rtPrev=now;
+  if(document.visibilityState!=="visible"||gap>1500||gap<=0){ rt=[]; rtHold=now+800; return; }
+  if(now<rtHold) return;
+  rt.push(gap);
+  var sum=0; for(var i=0;i<rt.length;i++) sum+=rt[i];
+  if(sum<1100||rt.length<6) return;
+  var ms=rt.slice().sort(function(x,y){return x-y;})[rt.length>>1]; rt=[];
+  var top=Math.min(2,window.devicePixelRatio||1);
+  if(rtTry){                                      /* judge the last change */
+    var t=rtTry; rtTry=null;
+    if(t.up){ if(ms>Math.max(20,t.ms*1.2)){ rtCeil=t.from; setRes(t.from); rtHold=now+500; } return; }
+    if(ms>t.ms*.95){
+      if(++rtMiss>=2){                            /* softer isn't faster here: go back, look again later */
+        rtMiss=0; setRes(t.first); rtHold=now+rtWait; rtWait=Math.min(480000,rtWait*2); return; }
+    }else rtMiss=0;
+    if(ms>22&&DPR>RES_MIN+.01){ step(ms,t.first); return; }
+    return;
   }
-  if(ms>25&&resScale>.52){ resBest=ms; setRes(resScale*.8); resHold=now+1500; }
+  if(ms>22&&DPR>Math.min(top,RES_MIN)+.01){ step(ms,resScale); return; }
+  if(ms<17.6&&DPR<top-.01&&resScale*1.18<rtCeil*.99){ rtTry={up:true,ms:ms,from:resScale}; setRes(resScale*1.18); rtHold=now+500; }
+  function step(m,first){
+    rtTry={ms:m,first:first}; rtCeil=Math.min(rtCeil,resScale);
+    setRes(resScale*(m>45?.6:.78)); rtHold=now+300;
+  }
 }
 function resize(){
-  DPR=Math.max(.6,Math.min(2,window.devicePixelRatio||1)*resScale);
   var r=canvas.getBoundingClientRect();
+  DPR=resDpr(Math.max(50,r.width),Math.max(50,r.height));
   if(Math.abs(r.width-W)<1&&Math.abs(r.height-H)<1&&
      canvas.width===Math.round(r.width*DPR)) return;
   W=Math.max(50,r.width); H=Math.max(50,r.height);
@@ -5323,14 +5426,14 @@ function ccNowSeconds(){
   if(mode==="file"&&isFinite(audioEl.currentTime)) return audioEl.currentTime;
   return ccOnAt?Math.max(0,(performance.now()-ccOnAt)/1000):0;
 }
-function setCCStatus(html){ $("ccStatus").innerHTML=html; }
+function setCCStatus(html){ foldText($("ccStatus"),html); }
 /* One showing of the words, never two: with Fractal words on, the
    caption box is visually hidden and only the forming words show.
    Fractal words off = the plain caption box, as before. */
 function syncCaptionBar(){
   var bar=$("captionBar");
   bar.classList.toggle("show",ccOn);
-  bar.classList.toggle("forming-only",ccOn&&wordMorphOn);
+  bar.classList.toggle("forming-only",ccOn);   /* screen readers still hear each line; no bar on the picture */
 }
 /* the CC choice pill by the opening player mirrors CC state */
 function syncCCPill(){
@@ -5338,7 +5441,7 @@ function syncCCPill(){
   pill.classList.toggle("active",ccOn);
   pill.setAttribute("aria-pressed",ccOn?"true":"false");
   pill.textContent=ccOn
-    ? (wordMorphOn?"CC on · forming words":"CC on · caption box")
+    ? "CC on · forming words"
     : "CC · forming words";
 }
 function renderCaption(finalText,interimText){
@@ -5444,7 +5547,7 @@ function showCaptionLine(text,opts){
   $("captionBar").classList.remove("dim");
   if(opts.transcript) addTranscript(text,opts.at);
   if(opts.queue!==false)
-    queueWords(text,{budgetMs:opts.budgetMs,flush:opts.flush});
+    queueWords(text,{budgetMs:opts.budgetMs,flush:opts.flush,typed:opts.typed});
 }
 function addTranscript(text,atSeconds){
   text=String(text||"").trim(); if(!text) return;
@@ -5533,6 +5636,8 @@ function refreshCC(){
   updateCCRoute();
 }
 function toggleCC(){
+  if(typed.on&&ccTypedOnly) ccOn=false;  /* tapped CC while typed words play: they mean the song */
+  typed.on=false; wordQueue=[];
   ccOn=!ccOn; ccTypedOnly=false; ccUserSet=true;
   if(ccOn&&GW.state==="failed") GW.state="idle"; /* try again */
   if(ccOn){ ccOnAt=performance.now(); captionFinalText=""; }
@@ -5579,31 +5684,19 @@ Array.prototype.forEach.call(document.querySelectorAll("[data-ccsize]"),function
     });
   });
 });
-$("wordMorphBtn").addEventListener("click",function(){
-  wordMorphOn=!wordMorphOn;
-  this.classList.toggle("active",wordMorphOn);
-  this.setAttribute("aria-pressed",wordMorphOn?"true":"false");
-  if(!wordMorphOn){ wordQueue=[]; currentWord=null; wordParticles=[]; }
-  /* swap the one showing of the words: forming-only <-> caption box.
-     Turning forming back on mid-line re-forms the current line. */
-  syncCaptionBar();
-  syncCCPill();
-  if(wordMorphOn&&ccOn&&captionFinalText) queueWords(captionFinalText);
-});
 $("soundCuesBtn").addEventListener("click",function(){
   soundCuesOn=!soundCuesOn;
   this.classList.toggle("active",soundCuesOn);
   this.setAttribute("aria-pressed",soundCuesOn?"true":"false");
   if(!soundCuesOn) $("captionSound").textContent="";
 });
+$("ccAgainBtn").addEventListener("click",function(){ typeWords(typed.last); });
 $("ccTypeForm").addEventListener("submit",function(e){
   e.preventDefault();
   var text=$("ccTypeInput").value.trim();
   if(!text) return;
   $("ccTypeInput").value="";
-  if(!ccOn){ ccOn=true; ccOnAt=performance.now(); ccTypedOnly=true; }
-  refreshCC();
-  showCaptionLine(text,{transcript:true});
+  typeWords(text);
 });
 
 /* ---- live speech recognition ---- */
@@ -6297,9 +6390,143 @@ $("ccClearBtn").addEventListener("click",function(){
    dissolve back out into the geometry. */
 var wordQueue=[], currentWord=null, wordParticles=[], wordClock=0;
 var wordCanvas=document.createElement("canvas");
+/* ---- smoke words: how a word gathers and how it leaves ----
+   The letters fill with small puffs; when the word is over they turn to
+   smoke and drift off by themselves while the next word is forming. */
+var WORD_STYLES=[["mix","Mix"],["dust","Fractal dust"],["smoke","Rising smoke"],["fog","Rolling fog"],["ink","Ink in water"],["wind","Blown away"],
+  ["ring","Smoke ring"],["fire","Fire"],["twister","Twister"],["ghost","Ghost"],["burst","Powder burst"]];
+var wordStyle="mix", wordPuffs=[], puffSpr=null, puffKey="", styleBag=[], lineStyle="dust";
+function nextStyle(){
+  if(wordStyle!=="mix") return wordStyle;
+  if(!styleBag.length){ styleBag=WORD_STYLES.slice(1).map(function(s){return s[0];}); for(var i=styleBag.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)), t=styleBag[i]; styleBag[i]=styleBag[j]; styleBag[j]=t; } }
+  return styleBag.pop();
+}
+function puffSet(st){                     /* eight soft puffs in the colors on screen */
+  var key=st+palColor(.2,1)+palColor(.8,1); if(puffSpr&&puffKey===key) return puffSpr;
+  if(!puffSpr){ puffSpr=[]; for(var i=0;i<8;i++){ var c=document.createElement("canvas"); c.width=c.height=64; puffSpr.push(c); } }
+  puffKey=key;
+  puffSpr.forEach(function(c,i){
+    var g=c.getContext("2d"), t=i/7, m=palColor(t,1).match(/[\d.]+/g).map(Number), w=st==="ink"?0:st==="fog"||st==="ghost"?.30:.14;
+    if(st==="fire") m=[255,70+165*t,15+80*t*t];
+    var r=m.slice(0,3).map(function(v){ return Math.round(v+(236-v)*(st==="fire"?0:w)); }).join();
+    g.clearRect(0,0,64,64);
+    for(var k=0;k<13;k++){                /* a curl of wisps, not a ball */
+      var an=k*.62+i*1.3, rr=3+k*1.45, x=32+Math.cos(an)*rr, y=32+Math.sin(an)*rr*.8, z=4+((k*7+i*3)%6)*1.5, q=g.createRadialGradient(x,y,0,x,y,z);
+      q.addColorStop(0,"rgba("+r+",.30)"); q.addColorStop(.5,"rgba("+r+",.11)"); q.addColorStop(1,"rgba("+r+",0)"); g.fillStyle=q; g.fillRect(0,0,64,64);
+    }
+  });
+  return puffSpr;
+}
+function puffSpawn(st,x,y,ww,fs){         /* where a puff comes in from, letters-relative */
+  var r=Math.random, a=r()*6.283;
+  if(st==="smoke"||st==="fire") return [x*.7+(r()-.5)*fs, fs*(1.2+r()*1.4)];
+  if(st==="ink") return [x*.4,-fs*(1.4+r()*1.6)];
+  if(st==="fog") return [(r()<.5?-1:1)*(ww*.6+r()*ww*.4), fs*(.3+(r()-.5)*.7)];
+  if(st==="wind") return [-ww*(.7+r()*.5), y+(r()-.5)*fs*1.6];
+  if(st==="ring") return [Math.cos(a)*(ww*.55+fs*.4),Math.sin(a)*(ww*.3+fs*.6)];
+  if(st==="twister") return [Math.cos(a)*fs*.5, fs*(1.4+r()*1.6)];
+  if(st==="ghost") return [x*1.9,y*1.9];
+  return [Math.cos(a)*fs*.3,Math.sin(a)*fs*.3];
+}
+function startSmokeWord(w,pts){
+  var st=w.style, fs=wordCanvas.height/1.4, max=Math.min(pts.length,reduced?150:230), k=Math.max(1,pts.length/max), i;
+  w.fs=fs; w.puffs=[];
+  for(i=0;i<max;i++){
+    var q=pts[Math.floor(i*k)], s=puffSpawn(st,q[0],q[1],w.wordW,fs);
+    w.puffs.push({x:s[0],y:s[1],tx:q[0],ty:q[1],vx:0,vy:0,c:Math.min(7,Math.max(0,Math.floor((.5+q[0]/w.wordW*.8+(Math.random()-.5)*.3)*8))),sz:.12+Math.random()*Math.random()*.34,ph:Math.random()*6.28,d:Math.random(),a:0,rot:Math.random()*6.28});
+  }
+}
+function freeSmoke(w){                    /* the word lets go */
+  var st=w.style, fs=w.fs, life={smoke:2.6,fog:2.8,ink:3,wind:1.7,ring:2.2,fire:1.4,twister:2.3,ghost:1.6,burst:1.8}[st]||2;
+  w.puffs.forEach(function(p){
+    var a=Math.random()*6.283; p.st=st; p.fs=fs; p.ww=w.wordW; p.t=0; p.life=life*(.7+.6*p.d); p.a0=p.a;
+    p.wait=st==="wind"?(p.x/w.wordW+.5)*.45:st==="ink"||st==="smoke"?p.d*.35:0;
+    if(st==="burst"){ var s=fs*(1.5+4*Math.random()); p.vx=Math.cos(a)*s+p.x*2; p.vy=Math.sin(a)*s*1.5; }
+    if(st==="ring"){ p.an=Math.atan2(p.y*2.2,p.x); p.r0=Math.hypot(p.x,p.y*2.2); }
+    if(st==="twister"){ p.an=a; p.x0=p.x; p.y0=p.y; }
+    wordPuffs.push(p);
+  });
+  if(wordPuffs.length>1100) wordPuffs.splice(0,wordPuffs.length-1100);
+  wordSprSt=st;
+}
+var wordSprSt="smoke";
+function drawPuff(spr,p,cx,cy,size,al){
+  if(al<.012) return; var d=size*2, c=Math.cos(p.rot)*DPR, s=Math.sin(p.rot)*DPR; ctx.globalAlpha=Math.min(1,al);
+  ctx.setTransform(c,s,-s,c,(cx+p.x)*DPR,(cy+p.y)*DPR); ctx.drawImage(spr[p.c],-size,-size,d,d);
+}
+function drawSmoke(w,now,dt,cx,cy){
+  var q=reduced?.5:1, T=now/1000, spr, i, p;
+  ctx.save(); ctx.globalCompositeOperation="screen";
+  /* what earlier words left behind */
+  if(wordPuffs.length){
+    spr=puffSet(wordSprSt);
+    for(i=wordPuffs.length-1;i>=0;i--){
+      p=wordPuffs[i]; if(p.wait>0){ p.wait-=dt; drawPuff(spr,p,cx,cy,p.fs*p.sz,p.a0*.42); continue; }
+      p.t+=dt; p.rot+=dt*(p.d-.5)*2.4*q; var u=p.t/p.life; if(u>=1){ wordPuffs.splice(i,1); continue; }
+      var f=p.fs, cu=Math.sin(p.y/f*2.1+T*1.7+p.ph*.5), cv=Math.cos(p.x/f*1.9-T*1.3+p.ph*.5), grow=1+u*4, al=p.a0*.40*(1-u)*(1-u)/(1+u), ax=0, ay=0, dr=2.2;
+      if(p.st==="smoke"){ ax=cu*f*4.2; ay=-f*(3.2+3.4*p.d)+cv*f*1.6; grow=1+u*5; }
+      else if(p.st==="fire"){ ax=cu*f*3; ay=-f*(4+6*p.d); grow=1+u*2-u*u*2; al=p.a0*.5*(1-u)*(.8+.2*Math.sin(T*9+p.ph)); }
+      else if(p.st==="ink"){ ax=cu*f*3.4; ay=f*(1.6+3.2*p.d)+cv*f*2; grow=1+u*5.5; dr=1.8; }
+      else if(p.st==="fog"){ ax=(p.d-.5)*f*8+cu*f*1.5; ay=f*1.6*cv+f*.7; grow=1+u*7; al*=.8; }
+      else if(p.st==="wind"){ ax=f*(7+7*p.d); ay=(cu*4-1.4)*f; grow=1+u*3; }
+      else if(p.st==="burst"){ ay=f*.9; ax=cu*f*.6; dr=3.4; grow=1+u*4; }
+      else if(p.st==="ghost"){ ax=p.x*4+cu*f*2; ay=p.y*9-f*.8+cv*f*2; grow=1+u*7; al*=.7; }
+      if(p.st==="ring"){
+        var e=1-(1-u)*(1-u), R=p.r0+(p.ww*.42+f*.5-p.r0)*Math.min(1,e*2)+f*1.6*e; p.an+=dt*(1.1+.4*cu)*q;
+        p.x=Math.cos(p.an)*R; p.y=Math.sin(p.an)*R*.46; grow=1+u*3.4;
+      }else if(p.st==="twister"){
+        var e2=Math.min(1,u*2.2), hh=p.y0-f*3.2*u*(.4+p.d), wd=f*(.25+.9*Math.max(0,-hh/f+.4)*.5); p.an+=dt*7*q;
+        p.x=p.x0*(1-e2)+Math.cos(p.an)*wd*e2; p.y=hh+Math.sin(p.an)*wd*.25*e2; grow=1+u*2.6;
+      }else{ p.vx+=(ax*q-p.vx*dr)*dt; p.vy+=(ay*q-p.vy*dr)*dt; p.x+=p.vx*dt; p.y+=p.vy*dt; }
+      drawPuff(spr,p,cx,cy,f*p.sz*grow,al);
+    }
+  }
+  /* the word on screen now */
+  if(w&&w.puffs&&!w.gone){
+    spr=puffSet(w.style); var age=(now-w.startedAt)/1000, k=w.hold<800?300:120, d=w.hold<800?30:17, sub=Math.max(1,Math.ceil(dt/.011)), h=dt/sub;
+    for(i=0;i<w.puffs.length;i++){
+      p=w.puffs[i];
+      for(var s=0;s<sub;s++){ p.vx+=((p.tx-p.x)*k-p.vx*d)*h; p.vy+=((p.ty-p.y)*k-p.vy*d)*h; p.x+=p.vx*h; p.y+=p.vy*h; }
+      p.a+=(1-p.a)*Math.min(1,dt*9); p.rot+=dt*(p.d-.5)*1.6;
+      var wob=w.fs*.018*q; p.x+=Math.sin(T*2.3+p.ph)*wob*dt*8; p.y+=Math.cos(T*1.9+p.ph)*wob*dt*8;
+      drawPuff(spr,p,cx,cy,w.fs*p.sz*(1.05+.35*bandP(5)),p.a*.42);
+    }
+    w.ink=Math.min(1,age/.38);
+  }
+  ctx.restore();
+}
+/* solid enough to read: the letters themselves, soft-edged, inside the smoke */
+function drawSmokeGlyph(w,now,cx,cy){
+  var a=w.ink||0; if(w.dissolving) a*=Math.max(0,1-(now-w.dissolveStartedAt)/260);
+  if(a<.02) return;
+  ctx.save(); ctx.font='800 '+Math.round(w.wordH/1.4)+'px ui-rounded,"SF Pro Rounded",system-ui,sans-serif'; ctx.textAlign="center"; ctx.textBaseline="middle";
+  ctx.globalAlpha=a; ctx.lineJoin="round"; ctx.lineWidth=Math.max(3,w.wordH*.07); ctx.strokeStyle="rgba(3,0,10,.55)"; ctx.strokeText(w.text,cx,cy);
+  ctx.fillStyle=w.style==="fire"?"rgba(255,214,140,.80)":palColor(.72,.62); ctx.fillText(w.text,cx,cy);
+  ctx.fillStyle="rgba(240,236,250,.30)"; ctx.fillText(w.text,cx,cy); ctx.restore();
+}
+
+/* ---- typed words: they form, they leave, and everything goes back to
+   how it was before, with the box ready for the next ones ---- */
+var typed={on:false,was:false,last:""};
+function typeWords(text){
+  text=String(text||"").trim(); if(!text) return;
+  if(!typed.on){ typed.was=ccOn&&!ccTypedOnly; }
+  typed.on=true; typed.last=text; wordQueue=[]; if(currentWord&&!currentWord.dissolving) currentWord.dissolveAt=0;
+  if(!ccOn){ ccOn=true; ccOnAt=performance.now(); ccTypedOnly=true; }
+  refreshCC(); showCaptionLine(text,{transcript:true,typed:true});
+  $("ccAgainBtn").hidden=false;
+}
+function typedDone(){
+  typed.on=false; captionFinalText=""; renderCaption("","");
+  if(ccTypedOnly){ ccTypedOnly=false; ccOn=false; }
+  activeCueIndex=-2; refreshCC();
+  setCCStatus("<b>Ready for more words.</b> "+(ccOn?"The song's words are back on.":"Clean fractal again."));
+}
+
 function queueWords(text,opts){
-  if(!wordMorphOn||!ccOn) return;
+  if(!ccOn) return;
   opts=opts||{};
+  if(typed.on&&!opts.typed) return;     /* typed words get the stage to themselves */
   var words=[];
   String(text||"").split(/\s+/).forEach(function(w){
     w=w.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}'’]+$/gu,"");
@@ -6311,6 +6538,7 @@ function queueWords(text,opts){
        last one: drop the stale queue and interrupt the current word,
        so this line's first word lands on the vocal */
     wordQueue=[];
+    if(currentWord&&currentWord.puffs&&!currentWord.gone){ currentWord.gone=true; freeSmoke(currentWord); }
     currentWord=null;
   }
   if(opts.budgetMs){
@@ -6325,6 +6553,7 @@ function queueWords(text,opts){
   }
   var weights=words.map(function(w){ return w.length+2; });
   var totalW=weights.reduce(function(a,b){return a+b;},0);
+  var look=nextStyle();                 /* one kind of smoke per line */
   words.forEach(function(w,i){
     /* hold + dissolve together must fit the word's share of the
        line, or the words drift behind the vocal again */
@@ -6339,9 +6568,9 @@ function queueWords(text,opts){
       if(words.length>=7) hold*=0.82;
       dissolveDur=Math.max(200,Math.min(460,hold*0.45));
     }
-    wordQueue.push({text:w,hold:hold,dissolveDur:dissolveDur});
+    wordQueue.push({text:w,hold:hold,dissolveDur:dissolveDur,style:look});
   });
-  while(wordQueue.length>16) wordQueue.shift();
+  while(wordQueue.length>(opts.typed?80:16)) wordQueue.shift();
 }
 function sampleWordPoints(text){
   var maxW=W*0.88;
@@ -6398,6 +6627,8 @@ function startNextWord(now){
                dissolveDur:(item&&item.dissolveDur)||
                  Math.max(180,Math.min(460,hold*0.45)),
                wordW:pts.wordW||300,wordH:pts.wordH||90};
+  currentWord.style=(item&&item.style)||nextStyle();
+  if(currentWord.style!=="dust"){ startSmokeWord(currentWord,pts); if(wordParticles.length) dissolveWord(); return; }
   var next=[];
   for(var i=0;i<pts.length;i++){
     var p=wordParticles[i];
@@ -6431,22 +6662,24 @@ function dissolveWord(){
   });
 }
 function drawWordMorph(now,dt){
-  if(!wordMorphOn||!ccOn) return;
+  if(!ccOn&&!wordPuffs.length&&!wordParticles.length) return;   /* the last of the smoke still clears by itself */
   /* word timing runs on animation time, so a slow frame rate stretches
      the morph instead of dissolving the word before it forms */
   wordClock+=dt*1000; now=wordClock;
   if(!currentWord&&wordQueue.length) startNextWord(now);
-  if(!wordParticles.length) return;
-  var cx=W/2, cy=H/2;
+  if(typed.on&&!currentWord&&!wordQueue.length){ typedDone(); if(!ccOn) return; }
+  if(!wordParticles.length&&!currentWord&&!wordPuffs.length) return;
+  var cx=W/2, cy=H/2, sm=currentWord&&currentWord.puffs?currentWord:null;
   if(currentWord&&!currentWord.dissolving&&now>=currentWord.dissolveAt){
     currentWord.dissolving=true;
     currentWord.dissolveStartedAt=now;
-    dissolveWord();
+    if(sm){ sm.gone=true; freeSmoke(sm); } else dissolveWord();
   }
   if(currentWord&&currentWord.dissolving&&
      now-currentWord.dissolveStartedAt>(currentWord.dissolveDur||460)){
     currentWord=null;
     if(wordQueue.length) startNextWord(now);
+    sm=currentWord&&currentWord.puffs?currentWord:null;
   }
   var pulse=reduced?1:(1+smooth.bass*0.028+beatPulse*0.02);
   var tight=currentWord&&currentWord.hold&&currentWord.hold<800;
@@ -6456,7 +6689,7 @@ function drawWordMorph(now,dt){
     :(reduced?27:(tight?26:19));
   /* soft dark halo behind the word so letters read against the geometry */
   if(currentWord){
-    var age=Math.min(1,(now-currentWord.startedAt)/350);
+    var age=Math.min(1,(now-currentWord.startedAt)/350)*(currentWord.dissolving?Math.max(0,1-(now-currentWord.dissolveStartedAt)/300):1);
     var haloR=Math.max(currentWord.wordW,currentWord.wordH*2.2)*0.62;
     var grad=ctx.createRadialGradient(cx,cy,10,cx,cy,haloR);
     grad.addColorStop(0,"rgba(2,0,8,"+(0.52*age)+")");
@@ -6475,9 +6708,11 @@ function drawWordMorph(now,dt){
     ctx.font='800 '+Math.round(currentWord.wordH/1.4)+'px ui-rounded,"SF Pro Rounded",system-ui,sans-serif';
     ctx.textAlign="center"; ctx.textBaseline="middle";
     ctx.fillStyle=palColor(0.72,0.15*age);
-    ctx.fillText(currentWord.text,cx,cy);
+    if(!sm) ctx.fillText(currentWord.text,cx,cy);
     ctx.restore();
   }
+  if(sm) drawSmokeGlyph(sm,now,cx,cy);
+  if(sm||wordPuffs.length) drawSmoke(sm,now,dt,cx,cy);
   ctx.globalAlpha=1;
   ctx.lineCap="round";
   for(var i=wordParticles.length-1;i>=0;i--){
@@ -6642,6 +6877,7 @@ function mixDescription(){
   return "Overlay · "+names.join(" + ")+" ("+mixLayers.length+"/"+MIX_MAX+")";
 }
 function syncMixUI(){
+  syncShapeRow();
   Array.prototype.forEach.call($("mixLayers").children,function(btn){
     var id=btn.dataset.layer, idx=mixLayers.indexOf(id);
     btn.classList.toggle("active",idx>=0);
@@ -6704,6 +6940,20 @@ function syncMixUI(){
     rm.addEventListener("click",function(){ toggleMixLayer(id); });
     row.appendChild(num); row.appendChild(name); row.appendChild(inp);
     row.appendChild(out); row.appendChild(rm);
+    var bl=document.createElement("div"); bl.className="ch-blend"; bl.setAttribute("role","group");
+    bl.setAttribute("aria-label","How "+def.label+" blends with the layers under it");
+    BLENDS.forEach(function(m){
+      var x=document.createElement("button"), on=blendOf(id)===m[0]; x.type="button"; x.textContent=m[1];
+      x.classList.toggle("active",on); x.setAttribute("aria-pressed",on?"true":"false");
+      x.addEventListener("click",function(){ setBlend(id,m[0]); });
+      bl.appendChild(x);
+    });
+    row.appendChild(bl);
+    if(cutsDark(id)){
+      var li=document.createElement("label"), ck=document.createElement("input"); li.className="ch-light";
+      ck.type="checkbox"; ck.checked=lightOf(id); ck.addEventListener("change",function(){ setLight(id,ck.checked); });
+      li.appendChild(ck); li.appendChild(document.createTextNode("Light behind: fades up, then back to neon")); row.appendChild(li);
+    }
     host.appendChild(row);
   });
 }
@@ -6827,8 +7077,10 @@ $("visualSeg").addEventListener("click",function(e){
 });
 var lastMixTap={id:"",at:0};
 $("mixLayers").addEventListener("click",function(e){
-  var b=e.target.closest("button"); if(!b) return;
-  var id=b.dataset.layer, now=performance.now();
+  var b=e.target.closest("button"); if(b) tapLayer(b.dataset.layer);
+});
+function tapLayer(id){
+  var now=performance.now();
   /* double-tap a pill: shift straight to that visual solo —
      change it TO the Tree (or any shape/visual), no mixing */
   if(lastMixTap.id===id&&now-lastMixTap.at<420){
@@ -6846,7 +7098,18 @@ $("mixLayers").addEventListener("click",function(e){
   }
   lastMixTap={id:id,at:now};
   toggleMixLayer(id);
-});
+}
+/* the Shape row shows the same stack, with the same numbers */
+function syncShapeRow(){
+  var carried=mixLayers.indexOf("echo")>=0&&!mixLayers.some(isFractalLayer);
+  Array.prototype.forEach.call($("shapeSeg").children,function(x){
+    var id=x.dataset.shape, at=mixLayers.indexOf(id), on=at>=0||(carried&&id===shape);
+    x.classList.toggle("active",on);
+    x.classList.toggle("maxed",!on&&mixLayers.length>=MIX_MAX);
+    x.setAttribute("aria-pressed",on?"true":"false");
+    x.querySelector(".mix-badge").textContent=at>=0&&mixLayers.length>1?String(at+1):"";
+  });
+}
 $("mixModeSeg").addEventListener("click",function(e){
   var b=e.target.closest("button"); if(!b) return;
   manualTakeover();
@@ -6941,7 +7204,9 @@ var VS={
   spinMode:"off", spinSpeed:40, spinTiming:"seconds",
   spinTime:6, restTime:3, spinBars:2, restBars:1, spinHits:4,
   creepMode:"off", creepSpeed:35, jumpSize:14,
-  jumpOn:"seconds", jumpEvery:2.5, jumpHits:2
+  jumpOn:"seconds", jumpEvery:2.5, jumpHits:2,
+  snake:"off", snakeRoute:"random", snakeSwitch:false,
+  snakeSpeed:45, snakeSize:60, snakeLen:14, snakeTail:1, snakeEvery:6, snakeSteady:false
 };
 var vx={phase:"idle",t:0,dur:2,dir:1,travel:"drain",
         nextIn:3,hitCount:0,lastDir:-1,lastTravel:"erupt"};
@@ -7153,14 +7418,379 @@ function updateCreeper(dt){
   cr.shown=((cr.shown%1)+1)%1;
   vsScale*=Math.exp((cr.shown-0.35)*0.55);
 }
+/* ---------------- snake ----------------
+   The whole picture slithers through depth: side to side as it goes, each
+   kick whipping the next turn. Or a trail of fractals follows a head. With
+   Switch on, every pass carries the next visual: the new one winds up
+   through the snake while the last one is still slithering away. */
+function snEase(a,b,u){ var t=Math.max(0,Math.min(1,(u-a)/(b-a))); return t*t*(3-2*t); }
+function snQueue(){
+  var ids=mixLayers.length>1?mixLayers.slice():MIX_LAYER_DEFS.map(function(d){return d.id;}).filter(function(i){return i!=="echo";});
+  if(mixLayers.length===1){ var at=ids.indexOf(mixLayers[0]); if(at>0) ids=ids.slice(at).concat(ids.slice(0,at)); }
+  /* loaded pictures ride too, dealt in between the visuals */
+  var out=[], n=pics.length;
+  ids.forEach(function(id,i){ out.push(id); if(i<n) out.push("pic:"+i); });
+  for(var j=ids.length;j<n;j++) out.push("pic:"+j);
+  return out;
+}
+function snRun(){
+  var r=VS.snakeRoute;
+  if(r==="random"){ do{ r=SN_ROUTES[Math.floor(Math.random()*SN_ROUTES.length)]; }while(SN.run&&SN.run.route===r); }
+  return {route:r,u:0,ph:Math.random()*6.28,side:Math.random()<.5?-1:1,cx:Math.random()<.5?-1:1,cy:Math.random()<.5?-1:1,hist:[],met:false,wait:0,over:0,age:0};
+}
+/* one point on the route: place, size, tilt, strength */
+function snPose(run){
+  var u=run.u, ln=Math.log, s=1, x=0, y=0, a=1, k, A=(reduced?.45:1)*VS.snakeSize/60, sw=VS.snakeSwitch, rnd=1;
+  if(run.route==="weave"){ s=.80+.10*Math.sin(run.ph*.5); a=sw?snEase(0,.09,u)*(1-snEase(.91,1,u)):1; }
+  else if(run.route==="front"){ s=Math.exp(ln(SN_NEAR)*snEase(.12,1,u)); a=snEase(0,.12,u)*(1-snEase(.80,1,u)); x=run.side*W*.42*snEase(.5,1,u); }
+  else if(run.route==="corner"){
+    var c=1-snEase(0,.45,u);
+    s=u<.45?Math.exp(ln(1.8)+(ln(.92)-ln(1.8))*snEase(0,.45,u)):Math.exp(ln(.92)+(ln(SN_FAR)-ln(.92))*snEase(.45,.96,u));
+    x=run.cx*W*.78*c+run.side*W*.30*snEase(.62,1,u); y=run.cy*H*.74*c; a=1-snEase(.93,1,u);
+  }else{
+    var top=run.route==="stop"?.42:.55;
+    if(u<top){ s=Math.exp(ln(SN_FAR)*(1-snEase(0,top,u))); a=snEase(0,.07,u); }
+    else if(run.route==="stop"){
+      if(u<.72) s=1;
+      else if(sw){ s=Math.exp(ln(SN_NEAR)*snEase(.72,1,u)); a=1-snEase(.86,1,u); x=run.side*W*.55*snEase(.74,1,u); }
+      else{ s=Math.exp(ln(SN_FAR)*snEase(.72,1,u)); a=1-snEase(.94,1,u); }
+    }else{ s=Math.exp(ln(SN_NEAR)*snEase(top,1,u)); a=1-snEase(.84,1,u); x=run.side*W*.58*snEase(.62,1,u); }
+  }
+  k=run.route==="weave"?.85:Math.pow(s,.6)*Math.min(1,Math.abs(ln(s))/.5+(run.route==="corner"?.35:0));
+  x+=W*.30*A*k*Math.sin(run.ph); y+=H*.13*A*k*Math.sin(run.ph*.5+1.1);
+  if(run.route==="stop"&&u>=.42&&u<.72||run.route==="front"&&u<.12) rnd=0;     /* at rest: opens out to the full frame */
+  return {x:x,y:y,s:s,r:.32*A*k*Math.cos(run.ph)*(reduced?.4:1),a:a,round:rnd};
+}
+function snAdvance(run,dt){
+  if(run.wait>0){ run.wait-=dt; run.pose={x:0,y:0,s:SN_FAR,r:0,a:0,round:1,t:lastFrame}; return; }
+  var sp=VS.snakeSpeed/100, c=reduced?.6:1;
+  run.u+=dt*c*(.045+.24*sp*sp+.06*sp)*(.75+.45*smooth.level);
+  run.ph+=dt*c*(1.3+3.2*sp+1.4*smooth.level+Math.min(1,kickImpulse)*5);
+  var p=snPose(run); p.t=lastFrame; run.hist.push(p);
+  while(run.hist.length>2&&lastFrame-run.hist[0].t>9000) run.hist.shift();
+  run.pose=p;
+}
+function snGap(){ return 60+150*(1-VS.snakeSpeed/100); }                    /* milliseconds between scales */
+function snTailLen(run){ return Math.max(VS.snakeTail,VS.snake==="trail"?VS.snakeLen*snGap()/1000:0)+.1; }
+function snRoom(m){ return m==="inside"||m==="columns"; }
+function snInside(){ return snRoom(VS.snake)||(VS.snake==="off"&&snRoom(SN.last)&&SN.k>.003); }
+function snOn(){ return VS.snake!=="off"||SN.k>.003; }
+function snSolo(){ return VS.snake!=="off"&&VS.snakeSwitch; }
+function snClear(){                       /* a new visual starts clean, without the old one's trails */
+  vsCtx.setTransform(1,0,0,1,0,0); vsCtx.globalCompositeOperation="source-over"; vsCtx.globalAlpha=1;
+  vsCtx.fillStyle="#000"; vsCtx.fillRect(0,0,vsCanvas.width,vsCanvas.height);
+  if(fbW>0){ fbCtx.setTransform(1,0,0,1,0,0); fbCtx.globalCompositeOperation="source-over"; fbCtx.globalAlpha=1; fbCtx.fillStyle="#000"; fbCtx.fillRect(0,0,fbCanvas.width,fbCanvas.height); }
+  blendBaseOn=null;
+}
+function snStep(dt){
+  var on=VS.snake!=="off", q=snQueue(), sig=q.join();
+  SN.k+=((on?1:0)-SN.k)*(1-Math.exp(-dt*4)); if(!on&&SN.k<.003){ SN.k=0; SN.run=SN.ghost=null; return; }
+  if(sig!==SN.bag){ SN.bag=sig; SN.q=0; }
+  if(on&&SN.last!==VS.snake){ if(SN.last&&SN.k>.003&&(snRoom(SN.last)||snRoom(VS.snake))) SN.k=0; SN.last=VS.snake; }
+  if(snInside()){ SN.run=SN.ghost=null; (VS.snake==="off"?SN.last:VS.snake)==="columns"?coStep(dt):inStep(dt); return; }
+  if(!SN.run) SN.run=snRun();
+  if(on&&VS.snakeRoute!=="random"&&SN.run.route!==VS.snakeRoute){ SN.run=snRun(); }
+  snAdvance(SN.run,dt);
+  if(SN.ghost){ snAdvance(SN.ghost,dt); SN.ghost.age+=dt; if(SN.ghost.u>=1&&(SN.ghost.over+=dt)>snTailLen(SN.ghost)) SN.ghost=null; }
+  var r=SN.run, sw=snSolo(), next=function(){ SN.turn=lastFrame; SN.q=(SN.q+1)%q.length; if(vsCanvas.width>0) snClear(); };
+  if(r.route==="meet"){ if(sw&&!r.met&&r.u>=.55){ r.met=true; next(); } }
+  else if(sw&&!SN.ghost&&SN_HAND[r.route]&&r.u>=SN_HAND[r.route]){
+    r.id=q[SN.q]; SN.ghost=r; SN.run=snRun(); SN.run.wait=VS.snakeTail; next(); return;
+  }
+  if(r.u>=1){ SN.run=snRun(); if(sw&&r.route!=="meet") next(); }
+}
+function snNow(){ return snQueue()[SN.q]||mixLayers[0]; }
+function snPic(id){ return id.indexOf("pic:")===0?pics[+id.slice(4)]:null; }
+/* a visual as a soft round scale of the snake */
+function snSprite(id,dt,cx,cy,R,now,px){
+  var k="s"+px+":"+id, b=SN.spr[k]; if(!b){ var c=document.createElement("canvas"); c.width=c.height=px; b=SN.spr[k]={cv:c,g:c.getContext("2d"),at:0}; }
+  var g=b.g, p=snPic(id), src, m, ax, ay;
+  if(id==="*"){ src=vsCanvas; }
+  else if(p) src=p.img;
+  else if(blendBuf["snk"+id]&&blendBuf["snk"+id].used===lastFrame) src=blendBuf["snk"+id].cv;
+  else src=blendLayer({id:id,alpha:1,scale:1,rot:0},"snk"+id,dt,cx,cy,R,now);
+  if(!src) return null;
+  var sw=src.naturalWidth||src.width, sh=src.naturalHeight||src.height; if(!sw||!sh) return null;
+  m=Math.min(sw,sh); ax=(sw-m)/2; ay=(sh-m)/2;
+  g.setTransform(1,0,0,1,0,0); g.globalCompositeOperation="copy"; g.globalAlpha=1; g.drawImage(src,ax,ay,m,m,0,0,px,px);
+  g.globalCompositeOperation="destination-in";
+  var f=g.createRadialGradient(px/2,px/2,px*.36,px/2,px/2,px*.5); f.addColorStop(0,"#fff"); f.addColorStop(1,"rgba(255,255,255,0)");
+  g.fillStyle=f; g.fillRect(0,0,px,px); g.globalCompositeOperation="source-over"; b.at=now; return b.cv;
+}
+function snStamp(img,p,size,alpha){
+  if(!img||alpha<.01||p.s<.01) return;
+  var d=Math.min(W,H)*p.s*size;
+  ctx.save(); ctx.globalCompositeOperation="lighten"; ctx.globalAlpha=Math.max(0,Math.min(1,alpha));
+  ctx.translate(W/2+p.x,H/2+p.y); ctx.rotate(p.r); ctx.drawImage(img,-d/2,-d/2,d,d); ctx.restore();
+}
+/* everything but the head: the one slithering off, and the bodies.
+   which = pieces behind the head (far) or in front of it (near) */
+function snBodies(dt,cx,cy,R,now){
+  if(snInside()||!SN.run) return [];
+  var out=[], sw=snSolo(), q=snQueue(), k=SN.k, meet=SN.run.route==="meet"||VS.snakeSteady;
+  if(SN.ghost&&SN.ghost.pose) out.push({img:snSprite(SN.ghost.id,dt,cx,cy,R,now,512),p:SN.ghost.pose,size:1,a:SN.ghost.pose.a*k});
+  if(VS.snake==="trail"||meet||SN.ghost){
+    var gap=snGap(), n=(VS.snake==="trail"||meet)?Math.max(4,Math.round(VS.snakeLen)):0, own=sw?VS.snakeTail*1000:1e9, kinds=[], imgs=[], c, nx=0;
+    if(sw&&n) for(c=1;c<=Math.min(4,q.length-1);c++) kinds.push(q[(SN.q+c)%q.length]);
+    kinds.forEach(function(id,i){        /* refresh one kind per frame; the rest keep their last look */
+      var old=SN.spr["s256:"+id];
+      imgs.push(!old||!old.at||now-old.at>1500||(frame%kinds.length)===i?snSprite(id,dt*kinds.length,cx,cy,R,now,256):old.cv);
+    });
+    [SN.run,SN.ghost].forEach(function(run){
+      if(!run||!run.hist.length) return;
+      var g=run===SN.ghost, h=run.hist, at=h.length-1, mine=null, fade=g&&!n?Math.min(1,run.age/.5):1;
+      /* the leaving one trails its own shape for as long as "Trail before
+         next" says; past that, the scales are the shapes coming up */
+      var cnt=g?Math.min(60,Math.max(n,Math.ceil(own/gap))):n, step=g?Math.max(gap,own/40):gap;
+      for(var j=(!g&&meet)?0:1;j<=cnt;j++){
+        var back=j*step, t=lastFrame-back; while(at>0&&h[at].t>t) at--;
+        if(h[at].t>t) break;
+        var img=null;
+        if(back<=own||!imgs.length){ if(g&&back>own) break; mine=mine||snSprite(g?run.id:"*",0,cx,cy,R,now,256); img=mine; }
+        else img=imgs[Math.floor(nx++/2)%imgs.length];
+        out.push({img:img,p:h[at],size:(run.route==="meet"?.52:.66)*(1-.5*j/cnt),a:h[at].a*k*fade*(.92-.5*j/cnt)});
+      }
+    });
+  }
+  out.sort(function(a,b){ return a.p.s-b.p.s; }); return out;
+}
+function snShowPics(p,now){
+  if(!SN.solo){ drawPictures(W/2,H/2,now); return; }
+  if(!p||!p.img) return;
+  var iw=p.img.naturalWidth||p.img.width, ih=p.img.naturalHeight||p.img.height, f=Math.max(W/iw,H/ih)*(1+.05*bandP(0)+.02*beatPulse);
+  ctx.save(); ctx.globalCompositeOperation="source-over"; ctx.globalAlpha=1; ctx.drawImage(p.img,W/2-iw*f/2,H/2-ih*f/2,iw*f,ih*f); ctx.restore();
+}
+function snHead(){
+  if(snInside()) return {x:0,y:0,s:1,r:0,a:1-SN.k,round:0};
+  if(VS.snakeSteady&&SN.run&&SN.run.pose&&SN.run.route!=="meet") return {x:0,y:0,s:Math.exp(Math.log(.6)*SN.k),r:0,a:SN.turn?snEase(0,350,lastFrame-SN.turn):1,round:SN.k};
+  if(!SN.run||!SN.run.pose) return null;
+  var p=SN.run.pose, k=SN.k;
+  if(SN.run.route==="meet") p={x:0,y:0,s:1,r:0,a:snEase(0,350,lastFrame-SN.turn),round:0};
+  return {x:p.x*k,y:p.y*k,s:Math.exp(Math.log(p.s)*k),r:p.r*k,a:1+(p.a-1)*k,round:p.round*k};
+}
+
+/* ---- inside the snake: you ride down its body, rings of fractal skin
+   all around, the whole tube bending as it slithers ---- */
+var IN={z:0,ph:0,rings:[],same:0,q:0,R:.74};
+function inStep(dt){
+  var sp=VS.snakeSpeed/100, sw=snSolo(), q=snQueue(), v=(reduced?.5:1)*(.5+3.4*sp)*(.75+.45*smooth.level+Math.min(1,kickImpulse)*.7);
+  IN.z+=dt*v; IN.ph+=dt*(reduced?.5:1)*(.45+1.1*sp+.5*smooth.level+Math.min(1,kickImpulse)*1.4);
+  if(IN.sw!==sw||IN.bag!==q.join()){ IN.sw=sw; IN.bag=q.join(); IN.rings=[]; IN.q=0; IN.same=0; }
+  function add(){
+    if(sw&&IN.same>=Math.max(1,Math.round(1+VS.snakeTail*v))){ IN.same=0; IN.q=(IN.q+1)%q.length; }
+    IN.same++; IN.rings.push({id:sw?q[IN.q]:"*",tw:(IN.n=(IN.n||0)+1)*.21});
+  }
+  while(IN.rings.length<17) add();
+  while(IN.z>=1){ IN.z-=1; IN.rings.shift(); add(); }
+}
+function inRing(img,key){                 /* the visual bent into one ring of skin */
+  var b=SN.spr["ring:"+key]; if(!b){ var c=document.createElement("canvas"); c.width=c.height=448; b=SN.spr["ring:"+key]={cv:c,g:c.getContext("2d"),at:0}; }
+  var g=b.g, n=448; g.setTransform(1,0,0,1,0,0); g.globalAlpha=1; g.globalCompositeOperation="copy"; g.drawImage(img,img.width*.09,img.height*.09,img.width*.82,img.height*.82,0,0,n,n);
+  g.globalCompositeOperation="destination-over"; g.fillStyle="#05010c"; g.fillRect(0,0,n,n);
+  g.globalCompositeOperation="destination-in"; var f=g.createRadialGradient(n/2,n/2,0,n/2,n/2,n/2), h=IN.R*.84;
+  f.addColorStop(0,"rgba(0,0,0,0)"); f.addColorStop(h-.05,"rgba(0,0,0,0)"); f.addColorStop(h+.05,"#000"); f.addColorStop(.97,"#000"); f.addColorStop(1,"rgba(0,0,0,0)");
+  g.fillStyle=f; g.fillRect(0,0,n,n);
+  g.globalCompositeOperation="source-over"; g.lineWidth=5; g.strokeStyle=palColor(.6,.35); g.beginPath(); g.arc(n/2,n/2,n*.482,0,Math.PI*2); g.stroke();   /* the edge of a scale */
+  b.at=lastFrame; return b.cv;
+}
+function inDraw(dt,now){
+  var N=IN.rings.length, kinds=[], pic={}, R=Math.min(W,H)*.365, i;
+  IN.rings.forEach(function(r){ if(kinds.indexOf(r.id)<0) kinds.push(r.id); });
+  kinds.forEach(function(id,j){
+    var old=SN.spr["ring:"+id];
+    if(!old||now-old.at>1200||kinds.length<3||(frame%kinds.length)===j){
+      var s=snSprite(id,dt*Math.min(3,kinds.length),W/2,H/2,R,now,512); if(s) inRing(s,id);
+    }
+    pic[id]=SN.spr["ring:"+id];
+  });
+  var big=Math.sqrt(W*W+H*H)/2/(IN.R*.80), A=(reduced?.45:1)*VS.snakeSize/60*Math.min(W,H)*.34, st=VS.snakeSteady, xe=Math.sin(IN.ph+(st?16*.34:0)), ye=Math.sin(IN.ph*.63+1+(st?16*.27:0));   /* held still: the far end is pinned instead of the mouth */
+  ctx.save(); ctx.globalAlpha=SN.k; ctx.fillStyle="#000"; ctx.fillRect(0,0,W,H);
+  for(i=N-1;i>=0;i--){                    /* far end first */
+    var d=i+1-IN.z, sc=Math.pow(IN.R,d), rad=big*sc, p=pic[IN.rings[i].id]; if(!p) continue;
+    var bend=sc*(1+d*.42), x=A*(Math.sin(IN.ph+d*.34)-xe)*bend, y=A*.7*(Math.sin(IN.ph*.63+1+d*.27)-ye)*bend;
+    ctx.save(); ctx.translate(W/2+x,H/2+y); ctx.rotate(rotation*.5+IN.rings[i].tw+vsRot);
+    ctx.globalAlpha=SN.k*Math.min(1,Math.max(0,(N-d)/4))*(.42+.58*Math.exp(-d*.13));
+    ctx.drawImage(p.cv,-rad,-rad,rad*2,rad*2); ctx.restore();
+  }
+  ctx.restore();
+}
+
+/* ---- fly through columns: a real 3D hall. The columns are cut to
+   different shapes and wear the fractals; the camera flies forward,
+   circles a column, slides sideways, pans, backs up, climbs over the
+   tops, tips down and drops back in. Every few seconds a wave runs out
+   from the camera and each column it reaches turns into another shape. ---- */
+var CO={tried:false,gl:null,n:[0,0],d0:0,d1:0,u:0,yaw:0,yv:0,pit:0,pv:0,y:1.7,hv:0,roll:0,sway:0,sp:0,mi:-1,mt:0,side:1,step:0,wave:99,tex:{},t:0,log:[]};
+var CO_S=4.3, CO_H=8.5;
+/* look: angle off the direction of travel; go: speed; h: camera height; p: tilt */
+var CO_MOVES=[
+  {n:"forward",look:0,go:1,h:1.7,p:.05,t:4.5},
+  {n:"around",look:1.57,go:.85,h:2.2,p:.02,t:9,turn:4},
+  {n:"sideways",look:-1.57,go:.8,h:2.4,p:.06,t:5},
+  {n:"pan",look:0,go:.25,h:2.6,p:.10,t:5,pan:1.9},
+  {n:"backward",look:3.14,go:.75,h:2,p:.04,t:5},
+  {n:"forward",look:0,go:1.1,h:1.5,p:.03,t:4,turn:1},
+  {n:"up",look:.5,go:.4,h:5.5,p:.75,t:4.5},
+  {n:"over the top",look:0,go:.75,h:12.5,p:-.45,t:5},
+  {n:"look down",look:.8,go:.3,h:13.5,p:-1.25,t:4.5},
+  {n:"down",look:.8,go:.3,h:3,p:-.35,t:5},
+  {n:"out the side",look:1.57,go:1,h:1.8,p:.03,t:4.5,turn:1}
+];
+function coInit(){
+  if(CO.tried) return !!CO.gl; CO.tried=true;
+  try{
+    var cv=document.createElement("canvas"); cv.width=cv.height=64;
+    var gl=cv.getContext("webgl",{alpha:false,antialias:true,depth:true,preserveDrawingBuffer:true}); if(!gl) return false;
+    var V="attribute vec3 a;uniform mat4 m;uniform vec3 cam;uniform vec4 pos,sh;uniform vec2 k;varying vec2 uv;varying vec3 nn;varying float ds,ed;varying vec3 vw;"+
+      "const float P=6.2831853;"+
+      "float gon(float n,float t){float s=P/n;return cos(P*.5/n)/cos(mod(t,s)-s*.5);}"+
+      "float one(float i,float t){if(i<.5)return .92;if(i<1.5)return gon(4.,t)*1.1;if(i<2.5)return gon(3.,t)*1.35;if(i<3.5)return gon(6.,t);"+
+        "if(i<4.5){float q=abs(mod(t*5./P,1.)*2.-1.);return .52+.62*q;}if(i<5.5)return .86+.16*cos(t*8.);return .72+.38*pow(abs(cos(t*2.)),.6);}"+
+      "float rad(float t,float y){float r=mix(one(sh.x,t),one(sh.y,t),k.x);return r*pos.z*(1.+sh.z*sin(y*1.45+pos.w));}"+
+      "vec2 pt(float t,float y){float r=rad(t,y),w=t+sh.w*y;return vec2(cos(w),sin(w))*r;}"+
+      "void main(){float t=a.x*P,y=a.y*8.5;vec2 q=pt(t,y);vec3 w;"+
+      "if(a.z<0.){vec2 e=pt(t+.03,y)-pt(t-.03,y);nn=normalize(vec3(e.y,0.,-e.x));w=vec3(pos.x+q.x,y,pos.y+q.y);uv=vec2(a.x*2.,a.y*4.6);ed=0.;}"+
+      "else{q=pt(t,8.5)*a.z;nn=vec3(0.,1.,0.);w=vec3(pos.x+q.x,8.5,pos.y+q.y);uv=q/pos.z*.42+.5;ed=a.z;}"+
+      "if(k.y>.5){w=vec3(cam.x+a.x,0.,cam.z+a.y);nn=vec3(0.,1.,0.);uv=w.xz/4.3;}"+
+      "vw=cam-w;ds=length(vw);gl_Position=m*vec4(w,1.);}";
+    var F="precision mediump float;varying vec2 uv;varying vec3 nn;varying float ds,ed;varying vec3 vw;uniform sampler2D ta,tb;uniform float mx,dim,fogk;uniform vec3 rim,base;"+
+      "void main(){vec2 f=fract(uv);vec3 c=mix(texture2D(ta,f).rgb,texture2D(tb,f).rgb,mx);vec3 n=normalize(nn),v=normalize(vw);"+
+      "float l=.62+.38*max(0.,dot(n,normalize(vec3(.5,.6,.35)))),r=pow(1.-min(1.,abs(dot(n,v))),2.5);"+
+      "vec3 o=(c*1.75+base*(.35+.65*l))*l*dim+rim*r*.55*dim;o+=rim*smoothstep(.93,.99,ed)*.6;"+
+      "float w=1.-mx;o+=rim*(mx*w*4.)*.35*dim;"+
+      "gl_FragColor=vec4(o*exp(-ds*fogk),1.);}";
+    var sh=function(t,s){ var x=gl.createShader(t); gl.shaderSource(x,s); gl.compileShader(x); if(!gl.getShaderParameter(x,gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(x)); return x; };
+    var pr=gl.createProgram(); gl.attachShader(pr,sh(gl.VERTEX_SHADER,V)); gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,F)); gl.linkProgram(pr);
+    if(!gl.getProgramParameter(pr,gl.LINK_STATUS)) throw new Error("link"); gl.useProgram(pr);
+    var v=[],ix=[],i,j; CO.lod=[];
+    [[120,12],[60,5],[24,2]].forEach(function(L){   /* near, middle, far: the far ones need far fewer facets */
+      var N=L[0],Y=L[1],b0=v.length/3,at=ix.length;
+      for(j=0;j<=Y;j++) for(i=0;i<=N;i++) v.push(i/N,j/Y,-1);
+      for(j=0;j<Y;j++) for(i=0;i<N;i++){ var p=b0+j*(N+1)+i,q=p+N+1; ix.push(p,q,p+1,p+1,q,q+1); }
+      var c0=v.length/3; for(i=0;i<=N;i++) v.push(i/N,1,1); v.push(0,1,0);
+      for(i=0;i<N;i++) ix.push(c0+N+1,c0+i,c0+i+1);
+      CO.lod.push([at*2,ix.length-at]);
+    });
+    CO.cnt=ix.length; var f0=v.length/3; v.push(-34,-34,0,34,-34,0,34,34,0,-34,34,0); ix.push(f0,f0+1,f0+2,f0,f0+2,f0+3);
+    gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(v),gl.STATIC_DRAW);
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,gl.createBuffer()); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,new Uint16Array(ix),gl.STATIC_DRAW);
+    var al=gl.getAttribLocation(pr,"a"); gl.enableVertexAttribArray(al); gl.vertexAttribPointer(al,3,gl.FLOAT,false,0,0);
+    CO.U={}; ["m","cam","pos","sh","k","ta","tb","mx","dim","fogk","rim","base"].forEach(function(n){ CO.U[n]=gl.getUniformLocation(pr,n); });
+    gl.uniform1i(CO.U.ta,0); gl.uniform1i(CO.U.tb,1); gl.enable(gl.DEPTH_TEST); gl.clearColor(0,0,0,1);
+    cv.addEventListener("webglcontextlost",function(e){ e.preventDefault(); CO.gl=null; });
+    cv.addEventListener("webglcontextrestored",function(){ CO.tried=false; });
+    CO.tex={}; CO.gl=gl; CO.cv=cv; return true;
+  }catch(e){ CO.err=String(e); CO.gl=null; return false; }
+}
+function coHash(i,j,s){ var x=Math.sin(i*127.1+j*311.7+s*74.7)*43758.5453; return x-Math.floor(x); }
+var CO_D=[[0,-1],[1,0],[0,1],[-1,0]];
+function coMove(){
+  CO.mi=(CO.mi+1)%CO_MOVES.length; CO.mt=0; CO.left=CO_MOVES[CO.mi].turn||0;
+  if(CO.mi===0||Math.random()<.4) CO.side=-CO.side; CO.log.push(CO_MOVES[CO.mi].n); if(CO.log.length>40) CO.log.shift();
+}
+function coStep(dt){
+  if(CO.mi<0) coMove();
+  var m=CO_MOVES[CO.mi], still=VS.snakeSteady, sp=(reduced?.45:1)*(.55+1.5*VS.snakeSpeed/100), vol=still?1:.8+.4*smooth.level;
+  CO.t+=dt; CO.mt+=dt*sp/1.2;
+  /* a move ends on a kick once it has had its time; circling ends when the circle does */
+  if(CO.mt>=m.t&&(CO.left<=0)&&(kickImpulse>.5||CO.mt>m.t+1.2)){ coMove(); m=CO_MOVES[CO.mi]; }
+  CO.sp+=(m.go*sp*vol*2.3-CO.sp)*(1-Math.exp(-dt*1.6));
+  /* the track runs down the aisles between columns, rounding each corner */
+  var a=CO_D[CO.d0], b=CO_D[CO.d1], turn=CO.d0!==CO.d1, len=CO_S*(turn?.81:1);
+  CO.u+=CO.sp*dt/len;
+  while(CO.u>=1){
+    CO.u-=1; CO.n[0]+=b[0]; CO.n[1]+=b[1]; CO.d0=CO.d1;
+    if(CO.left>0){ CO.left--; CO.d1=(CO.d0+(CO.side>0?1:3))%4; }
+    a=CO_D[CO.d0]; b=CO_D[CO.d1]; turn=CO.d0!==CO.d1;
+  }
+  var u=CO.u, h=CO_S/2, w0=(1-u)*(1-u), w2=u*u;
+  CO.x=CO.n[0]*CO_S+h*(b[0]*w2-a[0]*w0); CO.z=CO.n[1]*CO_S+h*(b[1]*w2-a[1]*w0);
+  var tx=a[0]*(1-u)+b[0]*u, tz=a[1]*(1-u)+b[1]*u, head=Math.atan2(tx,-tz);
+  /* the lens turns on its own soft spring, never a jerk */
+  var want=head+CO.side*(m.look+(m.pan?m.pan*Math.sin(Math.min(1,CO.mt/m.t)*6.283):0)), dy=want-CO.yaw; dy=Math.atan2(Math.sin(dy),Math.cos(dy));
+  var k=reduced?.9:1.5, cap=(reduced?.35:.95)*Math.min(1.25,.6+sp*.5);
+  CO.yv+=(k*k*dy-2*k*CO.yv)*dt; CO.yv=clamp(CO.yv,-cap,cap); CO.yaw+=CO.yv*dt;
+  CO.pv+=(k*k*(m.p-CO.pit)-2*k*CO.pv)*dt; CO.pit+=CO.pv*dt;
+  CO.hv+=(1.2*(m.h-CO.y)-2.2*CO.hv)*dt; CO.y+=CO.hv*dt;
+  CO.sway+=dt*(.5+.5*sp); var A=still?0:(reduced?.3:1)*VS.snakeSize/60;
+  CO.rx=A*.16*Math.sin(CO.sway*1.3); CO.roll+=((still?0:-CO.yv*.10+A*.035*Math.sin(CO.sway))-CO.roll)*(1-Math.exp(-dt*2));
+  /* the wave of change */
+  CO.wave+=dt/VS.snakeEvery;
+  if(CO.wave>=1){ CO.wave=CO.wave>2?0:CO.wave-1; CO.step++; }
+}
+function coTex(id,dt,now,force){
+  var t=CO.tex[id], gl=CO.gl;
+  if(t&&!force) return t.t;
+  var s=snSprite(id,dt,W/2,H/2,Math.min(W,H)*.365,now,512); if(!s) return t?t.t:null;
+  if(!t){ t=CO.tex[id]={t:gl.createTexture()}; gl.bindTexture(gl.TEXTURE_2D,t.t);
+    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR); }
+  gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D,t.t); gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,s); return t.t;
+}
+function coDraw(dt,now){
+  if(!coInit()) return false;
+  var gl=CO.gl, U=CO.U, q=snQueue(), sw=snSolo(), n=q.length, fit=Math.min(1,1500/Math.max(W*DPR,H*DPR)), cw=Math.max(2,Math.round(W*DPR*fit)), ch=Math.max(2,Math.round(H*DPR*fit));
+  if(CO.cv.width!==cw||CO.cv.height!==ch){ CO.cv.width=cw; CO.cv.height=ch; }
+  var kinds=[], c; for(c=0;c<4;c++){ var id=sw?q[(CO.step+c)%n]:"*"; if(kinds.indexOf(id)<0) kinds.push(id); }
+  kinds.forEach(function(id,i){ coTex(id,dt*kinds.length,now,(frame%kinds.length)===i); });
+  for(var o in CO.tex) if(kinds.indexOf(o)<0){ gl.deleteTexture(CO.tex[o].t); delete CO.tex[o]; }
+  CO.drawn=0; gl.viewport(0,0,cw,ch); gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+  /* camera */
+  var cy=Math.cos(CO.yaw),sy=Math.sin(CO.yaw),cp=Math.cos(CO.pit),spp=Math.sin(CO.pit),cr=Math.cos(CO.roll),sr=Math.sin(CO.roll);
+  var ex=CO.x+cy*CO.rx, ey=CO.y, ez=CO.z+sy*CO.rx, f=[sy*cp,spp,-cy*cp], r0=[cy,0,sy], u0=[-sy*spp,cp,cy*spp], R=[],P=[],i,j;
+  for(i=0;i<3;i++){ R[i]=r0[i]*cr+u0[i]*sr; P[i]=u0[i]*cr-r0[i]*sr; }
+  var asp=W/H, fv=1/Math.tan(Math.min(1.25,2*Math.atan(Math.tan(.62)*Math.max(1,.85/asp)))/2), nr=.08, fr=60, A=(fr+nr)/(nr-fr), B=2*fr*nr/(nr-fr), E=[ex,ey,ez];
+  var dot=function(v){ return v[0]*E[0]+v[1]*E[1]+v[2]*E[2]; }, rd=-dot(R),ud=-dot(P),fd=-dot(f), fx=fv/asp;
+  gl.uniformMatrix4fv(U.m,false,new Float32Array([R[0]*fx,P[0]*fv,-A*f[0],f[0], R[1]*fx,P[1]*fv,-A*f[1],f[1], R[2]*fx,P[2]*fv,-A*f[2],f[2], rd*fx,ud*fv,-A*fd+B,fd]));
+  gl.uniform3f(U.cam,ex,ey,ez); gl.uniform1f(U.fogk,.052);
+  var col=function(t,g){ var m=palColor(t,1).match(/[\d.]+/g)||[200,200,255]; return [m[0]/255*g,m[1]/255*g,m[2]/255*g]; };
+  var pulse=VS.snakeSteady?0:Math.min(1,beatPulse), bind=function(u,id){ var t=CO.tex[id]; if(!t) return false; gl.activeTexture(u?gl.TEXTURE1:gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D,t.t); return true; };
+  /* floor */
+  bind(0,kinds[0]); bind(1,kinds[0]); var bc=col(.3,.05), rc=col(.8,.0);
+  gl.uniform1f(U.mx,0); gl.uniform1f(U.dim,.6); gl.uniform3fv(U.rim,rc); gl.uniform3fv(U.base,bc); gl.uniform4f(U.pos,0,0,1,0); gl.uniform4f(U.sh,0,0,0,0); gl.uniform2f(U.k,0,1);
+  gl.drawElements(gl.TRIANGLES,6,gl.UNSIGNED_SHORT,CO.cnt*2);
+  gl.uniform1f(U.dim,1);
+  var ci=Math.floor(ex/CO_S), cj=Math.floor(ez/CO_S), span=6;
+  for(i=ci-span;i<=ci+span;i++) for(j=cj-span;j<=cj+span;j++){
+    var px=(i+.5)*CO_S, pz=(j+.5)*CO_S, dx=px-ex, dz=pz-ez, d=Math.sqrt(dx*dx+dz*dz);
+    if(d>CO_S*span) continue;
+    /* skip what the lens cannot see: test the column's top, middle and foot against the view */
+    if(d>3){ var see=false; for(var y0=0;y0<=8.5&&!see;y0+=2.125){ var vy=y0-ey, zz=dx*f[0]+vy*f[1]+dz*f[2]; if(zz>-1&&Math.abs(dx*R[0]+vy*R[1]+dz*R[2])*fx<zz+1.6*fx+1&&Math.abs(dx*P[0]+vy*P[1]+dz*P[2])*fv<zz+2*fv+1) see=true; } if(!see) continue; }
+    /* each column has its own run through the shapes; the wave decides when */
+    var h=Math.floor(coHash(i,j,1)*7), v=Math.floor(coHash(i,j,2)*3), wt=clamp((CO.wave*VS.snakeEvery-d*.07)/1.6,0,1); wt=wt*wt*(3-2*wt);
+    /* until the wave gets here it still wears the last step */
+    var s0=(h+(CO.step-1)*3)%7, s1=(h+CO.step*3)%7, ia=sw?q[(CO.step+v)%n]:"*", ib=sw?q[(CO.step+1+v)%n]:"*";
+    if(!bind(0,ia)) continue; bind(1,CO.tex[ib]?ib:ia);
+    var tw=(coHash(i,j,3)-.5)*.34, bl=coHash(i,j,4)<.45?0:.17*coHash(i,j,5);
+    gl.uniform4f(U.pos,px,pz,.66*(1+.05*pulse*(1-d/26)),coHash(i,j,6)*6.28); gl.uniform4f(U.sh,(s0+7)%7,s1,bl,tw); gl.uniform2f(U.k,wt,0); gl.uniform1f(U.mx,wt);
+    var ct=coHash(i,j,7); gl.uniform3fv(U.rim,col(ct,.85)); gl.uniform3fv(U.base,col(ct,.20+.12*bandP(h%4)));
+    var L=CO.lod[d<8?0:d<17?1:2]; gl.drawElements(gl.TRIANGLES,L[1],gl.UNSIGNED_SHORT,L[0]); CO.drawn=(CO.drawn||0)+1;
+  }
+  ctx.save(); ctx.globalCompositeOperation="source-over"; ctx.globalAlpha=SN.k; ctx.drawImage(CO.cv,0,0,W,H); ctx.restore(); return true;
+}
+/* "Hold the center still": what the snake carries sits dead center,
+   upright and unmoving, while everything slithers around it */
+function snStill(dt,now){
+  var id=snSolo()?(VS.snake==="columns"?snQueue()[CO.step%snQueue().length]:snQueue()[IN.q]):"*", S=SN.still||(SN.still={id:id,t:9});
+  if(S.id!==id){ S.old=S.id; S.id=id; S.t=0; } S.t+=dt;
+  var a=snEase(0,1.1,S.t), d=Math.min(W,H)*.56, im=function(i,al){ var s=al>0&&snSprite(i,dt,W/2,H/2,Math.min(W,H)*.365,now,640); if(s){ ctx.globalAlpha=al*SN.k; ctx.drawImage(s,W/2-d/2,H/2-d/2,d,d); } };
+  ctx.save(); ctx.globalCompositeOperation="source-over"; if(S.old&&a<1) im(S.old,1); im(id,a); ctx.restore();
+}
+function snScene(dt,now){
+  var m=VS.snake==="off"?SN.last:VS.snake;
+  if(m!=="columns"||!coDraw(dt,now)){ if(m==="columns") inStep(dt); inDraw(dt,now); }
+  if(VS.snakeSteady) snStill(dt,now);
+}
+
 function updateVortexSpin(dt){
+  if(snOn()) snStep(dt);
   vsRot=0;
   updateVortex(dt);
   updateSpin(dt);
   updateCreeper(dt);
 }
 function vsActive(){
-  return vx.phase==="sweep"||VS.spinMode!=="off"||
+  return snOn()||vx.phase==="sweep"||VS.spinMode!=="off"||
     Math.abs(sp.vel)>0.0004||Math.abs(sp.angle)>0.0004||
     VS.creepMode!=="off"||Math.abs(cr.shown-0.35)>0.001;
 }
@@ -7210,12 +7840,14 @@ function endVsFrame(dt){
      Roundness eases so the corners pull in smoothly, never pop;
      the rotation cover-zoom fades out as the disc forms,
      because a circle has no corners to fill. */
-  var roundTarget=clamp((1-vsScale)/0.08,0,1);
+  var snk=snOn()?snHead():null, hx=W/2+(snk?snk.x:0), hy=H/2+(snk?snk.y:0), vsS=vsScale*(snk?snk.s:1), hA=vsAlpha*(snk?snk.a:1);
+  var roundTarget=clamp((1-vsS)/0.08,0,1);
+  if(snk) roundTarget=Math.max(snk.round<.02&&snk.s>.98?clamp((1-vsScale)/0.08,0,1):roundTarget,snk.round);
   roundTarget=roundTarget*roundTarget*(3-2*roundTarget);
   vsRound+=(roundTarget-vsRound)*
     (1-Math.exp(-Math.max(0.001,dt||0.016)*7));
   if(Math.abs(roundTarget-vsRound)<0.002) vsRound=roundTarget;
-  var s=Math.max(0.02,vsScale*(1+(coverK-1)*(1-vsRound)));
+  var s=Math.max(0.02,vsS*(1+(coverK-1)*(1-vsRound)));
   /* fuzz the buffer's square edge out before it moves: the
      further the picture travels from full-frame — erupted
      huge, spun corner-on — the wider the feather, so no light
@@ -7227,23 +7859,29 @@ function endVsFrame(dt){
   vsCtx.setTransform(DPR,0,0,DPR,0,0);
   featherFrameEdges(vsCtx,(0.05+0.34*away)*(1-vsRound));
   var discR=circleFrameMask(vsCtx,vsRound);
+  /* the body needs the finished disc, so its scales are stamped from it */
+  var bod=snk?snBodies(dt,W/2,H/2,Math.min(W,H)*0.365,lastFrame):[];
+  if(snk&&snInside()) snScene(dt,lastFrame);
+  bod.forEach(function(o){ if(o.p.s<=vsS) snStamp(o.img,o.p,o.size,o.a); });
   ctx.save();
-  ctx.translate(W/2,H/2);
-  ctx.rotate(vsRot);
+  if(bod.length) ctx.globalCompositeOperation="lighten";
+  ctx.translate(hx,hy);
+  ctx.rotate(vsRot+(snk?snk.r:0));
   ctx.scale(s,s);
-  ctx.globalAlpha=Math.max(0,Math.min(1,vsAlpha));
+  ctx.globalAlpha=Math.max(0,Math.min(1,hA));
   ctx.drawImage(vsCanvas,-W/2,-H/2,W,H);
   ctx.restore();
   ctx.globalAlpha=1;
+  bod.forEach(function(o){ if(o.p.s>vsS) snStamp(o.img,o.p,o.size,o.a); });
   if(discR&&vsRound>0.02){
     /* a whisper of rim light on the disc's edge, so the circle
        reads as a circle even where the pattern runs dark */
     ctx.save();
     ctx.strokeStyle=palColor(0.72,
-      0.20*vsRound*Math.max(0,Math.min(1,vsAlpha)));
+      0.20*vsRound*Math.max(0,Math.min(1,hA)));
     ctx.lineWidth=Math.max(1.25,Math.min(W,H)*0.0035);
     ctx.beginPath();
-    ctx.arc(W/2,H/2,s*discR,0,Math.PI*2);
+    ctx.arc(hx,hy,s*discR,0,Math.PI*2);
     ctx.stroke();
     ctx.restore();
   }
@@ -7260,6 +7898,13 @@ function endVsFrame(dt){
 
 /* ---- vortex / spin / creeper controls ---- */
 var vsSliderDefs={
+  sn:[
+    ["snakeSpeed","Snake speed",0,100,1,function(v){return v+"%";},function(){return VS.snake!=="off";}],
+    ["snakeSize","Wiggle",0,100,1,function(v){return v+"%";},function(){return VS.snake!=="off";}],
+    ["snakeLen","Trail length",4,30,1,function(v){return v+" pieces";},function(){return VS.snake==="trail"||(VS.snake==="whole"&&(VS.snakeRoute==="meet"||VS.snakeRoute==="random"));}],
+    ["snakeTail","Trail before next",0,6,.1,function(v){return v.toFixed(1)+"s";},function(){return VS.snake!=="off"&&VS.snake!=="columns"&&VS.snakeSwitch;}],
+    ["snakeEvery","Change shapes every",2,20,.5,function(v){return v.toFixed(1)+"s";},function(){return VS.snake==="columns";}]
+  ],
   vx:[
     ["gap","Calm between",0,45,1,function(v){return v+"s";},
       function(){return VS.trigger==="seconds";}],
@@ -7331,6 +7976,7 @@ function buildVsSliders(hostId,defs){
 buildVsSliders("vxSliders",vsSliderDefs.vx);
 buildVsSliders("spSliders",vsSliderDefs.sp);
 buildVsSliders("crSliders",vsSliderDefs.cr);
+buildVsSliders("snSliders",vsSliderDefs.sn);
 (function buildTempoSlider(){
   var host=$("vsTempoSlider");
   var div=document.createElement("div"); div.className="ctl";
@@ -7394,6 +8040,10 @@ function vsReadoutText(){
       ?"forward ⇥ jumps back":"backward ⇤ jumps fwd")+
       (VS.jumpOn==="seconds"?" every "+VS.jumpEvery+"s"
         :" on "+VS.jumpOn+" ×"+VS.jumpHits));
+  if(VS.snake!=="off"){
+    var snN={random:"random routes",weave:"side to side",front:"center to front",corner:"corner to back",stop:"back, stops in center",meet:"trail meets center",through:"straight through"};
+    parts.push("Snake · "+(VS.snake==="inside"?"inside":VS.snake==="columns"?"flying through columns":(VS.snake==="trail"?"trail":"whole picture")+" · "+snN[VS.snakeRoute])+(VS.snakeSwitch?" · switching":""));
+  }
   return parts.length?parts.join("  +  ")
     :"Off — the mix runs clean";
 }
@@ -7424,6 +8074,11 @@ function syncVsUI(){
   syncVsSeg("vxTravelSeg","vxtravel",VS.travel);
   syncVsSeg("vxDirSeg","vxdir",VS.dirMode);
   syncVsSeg("vxTriggerSeg","vxtrigger",VS.trigger);
+  syncVsSeg("snModeSeg","snmode",VS.snake); syncVsSeg("snRouteSeg","snroute",VS.snakeRoute);
+  $("snRouteRow").hidden=VS.snake==="off"||snRoom(VS.snake);
+  $("snSwitchBtn").classList.toggle("active",VS.snakeSwitch); $("snSwitchBtn").setAttribute("aria-pressed",VS.snakeSwitch?"true":"false");
+  $("snSwitchBtn").textContent=VS.snakeSwitch?"Switch: every pass":"Switch: off";
+  $("snSteadyRow").hidden=VS.snake==="off"; $("snSteady").checked=VS.snakeSteady;
   syncVsSeg("spModeSeg","spmode",VS.spinMode);
   syncVsSeg("spTimingSeg","sptiming",VS.spinTiming);
   syncVsSeg("crModeSeg","crmode",VS.creepMode);
@@ -7485,7 +8140,8 @@ function applyVsState(st){
     spinMode:"off",spinSpeed:40,spinTiming:"seconds",spinTime:6,
     restTime:3,spinBars:2,restBars:1,spinHits:4,
     creepMode:"off",creepSpeed:35,jumpSize:14,jumpOn:"seconds",
-    jumpEvery:2.5,jumpHits:2};
+    jumpEvery:2.5,jumpHits:2,
+    snake:"off",snakeRoute:"random",snakeSpeed:45,snakeSize:60,snakeLen:14,snakeTail:1,snakeEvery:6,snakeSteady:false};
   st=st||{};
   function pick(key,allowed){
     VS[key]=allowed.indexOf(st[key])>=0?st[key]:d[key];
@@ -7509,6 +8165,9 @@ function applyVsState(st){
   num("creepSpeed",0,100); num("jumpSize",2,40);
   pick("jumpOn",["seconds","kick","snare"]);
   num("jumpEvery",0.5,12); num("jumpHits",1,16);
+  pick("snake",["off","whole","trail","inside","columns"]); pick("snakeRoute",["random"].concat(SN_ROUTES));
+  num("snakeSpeed",0,100); num("snakeSize",0,100); num("snakeLen",4,30); num("snakeTail",0,6); num("snakeEvery",2,20);
+  VS.snakeSwitch=st.snakeSwitch===true; VS.snakeSteady=st.snakeSteady===true;
   vx.phase="idle"; vx.t=0;
   if(VS.vortexOn) vxArm(true);
   sp.phase="right"; sp.dir=1; sp.t=0; sp.hitCount=0; sp.resting=false;
@@ -7517,6 +8176,20 @@ function applyVsState(st){
 }
 syncVsUI();
 
+$("snModeSeg").addEventListener("click",function(e){ var b=e.target.closest("button"); if(!b) return; VS.snake=b.dataset.snmode; SN.ghost=null; syncVsUI(); });
+$("snRouteSeg").addEventListener("click",function(e){ var b=e.target.closest("button"); if(!b) return; VS.snakeRoute=b.dataset.snroute; SN.run=SN.ghost=null; syncVsUI(); });
+$("snSwitchBtn").addEventListener("click",function(){ VS.snakeSwitch=!VS.snakeSwitch; SN.ghost=null; if(VS.snakeSwitch&&VS.snake==="off") VS.snake="whole"; syncVsUI(); });
+$("snSteady").addEventListener("change",function(){ VS.snakeSteady=this.checked; syncVsUI(); });
+$("wordStyleSeg").innerHTML=WORD_STYLES.map(function(s){ return '<button type="button" data-wstyle="'+s[0]+'">'+s[1]+'</button>'; }).join("");
+function setWordStyle(id,show){
+  if(!WORD_STYLES.some(function(s){return s[0]===id;})) id="mix";
+  wordStyle=id; styleBag=[];
+  Array.prototype.forEach.call(document.querySelectorAll("[data-wstyle]"),function(b){ var on=b.dataset.wstyle===id; b.classList.toggle("active",on); b.setAttribute("aria-pressed",on?"true":"false"); });
+  /* nothing on screen? show it straight away */
+  if(show&&!currentWord&&!wordQueue.length&&!(ccOn&&playing)) typeWords(typed.last||(id==="mix"?"Smoke words":WORD_STYLES.filter(function(s){return s[0]===id;})[0][1]));
+}
+$("wordStyleSeg").addEventListener("click",function(e){ var b=e.target.closest("button"); if(b) setWordStyle(b.dataset.wstyle,true); });
+foldText(statusEl); foldText($("ccStatus")); setWordStyle(wordStyle);
 var fbTint=null, fbTintCtx=null;
 function feedbackPass(dt,cx,cy){
   fbResize();
@@ -8121,10 +8794,192 @@ function drawTunnel(dt,cx,cy,R,now){
   ctx.restore();
 }
 
+/* ---- Julia + Mandelbrot: worked out dot by dot on the graphics chip,
+   colored from the palette, each color band lit by its own part of the
+   music ---- */
+var FX={gl:null,cv:null,tried:false,u:null,tex:null,lut:new Uint8Array(64*4),last:0,mt:0,jt:0,spot:0,cpu:null};
+/* places on the edge of the Mandelbrot set where the detail never runs out */
+var MB_SPOTS=[[-0.743643887,0.131825904],[-0.10109636,0.95628651],[-0.7756837,0.1364674],[0.2817177,0.0104965],[-1.25066,0.02012]];
+function fxInit(){
+  if(FX.tried) return !!FX.gl; FX.tried=true;
+  try{
+    var cv=document.createElement("canvas"); cv.width=cv.height=512;
+    var gl=cv.getContext("webgl",{alpha:false,antialias:false,depth:false,preserveDrawingBuffer:true});
+    if(!gl) return false;
+    var hp=gl.getShaderPrecisionFormat(gl.FRAGMENT_SHADER,gl.HIGH_FLOAT);
+    if(!hp||hp.precision<20) return false;
+    var VS="attribute vec2 a;varying vec2 v;void main(){v=a;gl_Position=vec4(a,0.,1.);}";
+    var FS="precision highp float;varying vec2 v;uniform sampler2D pal;uniform vec2 c,o;uniform float zm,rot,tw,it,deg,fr,ph,gain,jul;"+
+      "vec2 mul(vec2 a,vec2 b){return vec2(a.x*b.x-a.y*b.y,a.x*b.y+a.y*b.x);}"+
+      "void main(){float r=length(v);if(r>1.){gl_FragColor=vec4(0.,0.,0.,1.);return;}"+
+      "float an=rot+tw*(1.-r),s=sin(an),k=cos(an);vec2 p=vec2(k*v.x-s*v.y,s*v.x+k*v.y)*zm+o;"+
+      "vec2 z=jul>.5?p:vec2(0.),q=jul>.5?c:p;float n=0.,m=0.;bool out_=false;"+
+      "for(int i=0;i<260;i++){if(n>=it)break;vec2 w=z;"+
+        "for(int j=0;j<5;j++){if(float(j)>=deg-1.)break;w=mul(w,z);}"+
+        "z=w+q;m=dot(z,z);if(m>256.){out_=true;break;}n+=1.;}"+
+      "float edge=smoothstep(1.,.86,r);vec3 col=vec3(0.);"+
+      "if(out_){float nu=n+1.-log(log(m)*.5/log(16.))/log(deg);"+
+        "float b=smoothstep(1.5,9.,nu)*(.62+.38*sin(nu*fr*12.566+ph*6.283));"+
+        "col=texture2D(pal,vec2(nu*fr+ph,.5)).rgb*b;}"+
+      "else if(jul>.5)col=texture2D(pal,vec2(m*.7+ph,.5)).rgb*.22;"+
+      "gl_FragColor=vec4(col*edge*gain,1.);}";
+    var sh=function(t,s){ var x=gl.createShader(t); gl.shaderSource(x,s); gl.compileShader(x);
+      if(!gl.getShaderParameter(x,gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(x)); return x; };
+    var pr=gl.createProgram(); gl.attachShader(pr,sh(gl.VERTEX_SHADER,VS)); gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,FS));
+    gl.linkProgram(pr); if(!gl.getProgramParameter(pr,gl.LINK_STATUS)) throw new Error("link");
+    gl.useProgram(pr); gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());
+    gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
+    var al=gl.getAttribLocation(pr,"a"); gl.enableVertexAttribArray(al); gl.vertexAttribPointer(al,2,gl.FLOAT,false,0,0);
+    FX.tex=gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D,FX.tex);
+    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.REPEAT); gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
+    FX.u={}; ["c","o","zm","rot","tw","it","deg","fr","ph","gain","jul"].forEach(function(n){ FX.u[n]=gl.getUniformLocation(pr,n); });
+    cv.addEventListener("webglcontextlost",function(e){ e.preventDefault(); FX.gl=null; });
+    cv.addEventListener("webglcontextrestored",function(){ FX.tried=false; });
+    FX.gl=gl; FX.cv=cv; return true;
+  }catch(e){ FX.gl=null; return false; }
+}
+function fxPalette(){
+  for(var i=0;i<64;i++){
+    var t=1-Math.abs(1-2*i/64), c=palColor(t,1).match(/[\d.]+/g)||[255,255,255];
+    var b=1+t*4, k=Math.min(4,Math.floor(b)), pr=bandP(k)+(bandP(k+1)-bandP(k))*(b-k), g=.30+.80*pr;
+    for(var j=0;j<3;j++) FX.lut[i*4+j]=Math.max(0,Math.min(255,c[j]*g));
+    FX.lut[i*4+3]=255;
+  }
+}
+/* no graphics chip to use: a small hand-worked version, scaled up */
+function fxCpu(q){
+  var N=112, f=FX.cpu; if(!f){ f=FX.cpu=document.createElement("canvas"); f.width=f.height=N; f._g=f.getContext("2d"); f._d=f._g.createImageData(N,N); }
+  var d=f._d.data, L=FX.lut, it=Math.min(70,q.it), ld=Math.log(q.deg);
+  for(var y=0;y<N;y++) for(var x=0;x<N;x++){
+    var vx=x/N*2-1+1/N, vy=1-y/N*2-1/N, r=Math.sqrt(vx*vx+vy*vy), at=(y*N+x)*4, R0=0,G0=0,B0=0;
+    if(r<1){
+      var an=q.rot+q.tw*(1-r), s=Math.sin(an), k=Math.cos(an);
+      var px=(k*vx-s*vy)*q.zm+q.o[0], py=(s*vx+k*vy)*q.zm+q.o[1], zx=q.jul?px:0, zy=q.jul?py:0, cx=q.jul?q.c[0]:px, cy=q.jul?q.c[1]:py, n=0, m=0;
+      for(;n<it;n++){ var wx=zx,wy=zy;
+        for(var j=1;j<q.deg;j++){ var tx=wx*zx-wy*zy; wy=wx*zy+wy*zx; wx=tx; }
+        zx=wx+cx; zy=wy+cy; m=zx*zx+zy*zy; if(m>256) break; }
+      if(m>256){
+        var nu=n+1-Math.log(Math.log(m)*.5/Math.log(16))/ld, e=Math.min(1,(1-r)/.14), h=Math.max(0,Math.min(1,(nu-1.5)/7.5));
+        var b=h*h*(3-2*h)*(.62+.38*Math.sin(nu*q.fr*12.566+q.ph*6.283))*e*q.gain, li=((Math.floor((nu*q.fr+q.ph)*64)%64)+64)%64*4;
+        R0=L[li]*b; G0=L[li+1]*b; B0=L[li+2]*b;
+      }
+    }
+    d[at]=R0; d[at+1]=G0; d[at+2]=B0; d[at+3]=255;
+  }
+  f._g.putImageData(f._d,0,0); return f;
+}
+function fxDraw(q,cx,cy,rad){
+  fxPalette();
+  var src;
+  if(fxInit()){
+    var gl=FX.gl, n=Math.max(256,Math.min(640,Math.ceil(rad*2*DPR/64)*64));
+    if(FX.cv.width!==n){ FX.cv.width=FX.cv.height=n; }
+    gl.viewport(0,0,n,n);
+    gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,64,1,0,gl.RGBA,gl.UNSIGNED_BYTE,FX.lut);
+    gl.uniform2f(FX.u.c,q.c[0],q.c[1]); gl.uniform2f(FX.u.o,q.o[0],q.o[1]);
+    ["zm","rot","tw","it","deg","fr","ph","gain","jul"].forEach(function(k){ gl.uniform1f(FX.u[k],q[k]); });
+    gl.drawArrays(gl.TRIANGLES,0,3); src=FX.cv;
+  }else src=fxCpu(q);
+  ctx.save(); ctx.beginPath(); ctx.arc(cx,cy,rad,0,Math.PI*2); ctx.clip();   /* nothing square ever shows */
+  ctx.imageSmoothingEnabled=true; ctx.drawImage(src,cx-rad,cy-rad,rad*2,rad*2); ctx.restore();
+}
+function fxClock(){
+  var dt=Math.max(0,Math.min(.05,(lastFrame-FX.last)/1000)); FX.last=lastFrame;
+  var sp=(reduced?.4:1)*dt;
+  FX.jt+=sp*(.05+.16*P.morph/100)*(.5+.9*smooth.level+.4*bandP(3));
+  FX.mt+=sp*(.6+.9*smooth.level)*(.6+.8*P.morph/100)/46;
+}
+function drawJulia(cx,cy,R){
+  if(FX.last!==lastFrame) fxClock();
+  /* c walks just outside the edge of the Mandelbrot set, where Julia
+     sets are at their laciest. Symmetry adds arms */
+  var n=Math.max(2,Math.min(6,Math.round(P.symmetry/2))), rho=Math.pow(n,-1/(n-1)), th=FX.jt*2+.9;
+  var push=1.015+.03*Math.sin(FX.jt*3.1)+.035*bandP(0)+.02*beatPulse;
+  var c=[(rho*Math.cos(th)-Math.pow(rho,n)*Math.cos(n*th))*push,(rho*Math.sin(th)-Math.pow(rho,n)*Math.sin(n*th))*push];
+  fxDraw({c:c,o:[0,0],zm:(n===2?1.55:1.32)*(1.06-.16*bandP(1)-.05*bandH(1)),rot:-rotation,tw:P.twist/100*1.3*Math.sin(morphPhase*.23),
+    it:40+P.depth*12,deg:n,fr:.028,ph:-morphPhase*.035,gain:.72+.45*P.glow/100,jul:1},cx,cy,R*1.12);
+  drawSpectrumRing(cx,cy,R*1.16);
+}
+function drawMandel(cx,cy,R){
+  if(FX.last!==lastFrame) fxClock();
+  if(FX.mt>=1){ FX.mt-=1; FX.spot=(FX.spot+1)%MB_SPOTS.length; }
+  /* fall in, come back out, pick the next place */
+  var s=MB_SPOTS[FX.spot], dive=Math.exp(Math.log(420)*(1-Math.cos(FX.mt*Math.PI*2))/2), iz=1/dive;
+  var o=[s[0]+(-.62-s[0])*iz,s[1]*(1-iz)];
+  fxDraw({c:[0,0],o:o,zm:1.42*iz*(1.05-.12*bandP(1)-.05*bandH(0)),rot:-rotation*.35,tw:P.twist/100*.5*Math.sin(morphPhase*.2),
+    it:Math.min(250,50+P.depth*10+22*Math.log(dive)/Math.LN2),deg:2,fr:.006+.0016*P.symmetry,ph:-morphPhase*.03,gain:.75+.45*P.glow/100,jul:0},cx,cy,R*1.12);
+  drawSpectrumRing(cx,cy,R*1.16);
+}
+/* ---- Koch snowflake: every edge grows a smaller edge ---- */
+function drawKoch(cx,cy,R){
+  var sides=Math.max(3,Math.round(P.symmetry)), depth=Math.max(1,Math.min(5,Math.round(P.depth)-1));
+  while(depth>1&&sides*Math.pow(4,depth)>3400) depth--;
+  var m=P.morph/100;
+  function flake(rad,rot,inward,dim){
+    var pts=[], i;
+    for(i=0;i<=sides;i++){ var th=rot-Math.PI/2+i/sides*Math.PI*2; pts.push([Math.cos(th)*rad,Math.sin(th)*rad]); }
+    for(var lv=0;lv<=depth;lv++){
+      if(lv>0){
+        var bd=Math.min(5,lv), h=(.2887*(1-.55*m+.55*m*(1+Math.sin(morphPhase*.7+lv*1.1)))*(.62+.5*bandP(bd))+.05*bandH(bd))*(inward?-1:1), nx=[];
+        for(i=0;i<pts.length-1;i++){
+          var a=pts[i],b=pts[i+1],dx=b[0]-a[0],dy=b[1]-a[1];
+          nx.push(a,[a[0]+dx/3,a[1]+dy/3],[a[0]+dx/2+dy*h,a[1]+dy/2-dx*h],[a[0]+dx*2/3,a[1]+dy*2/3]);
+        }
+        nx.push(pts[pts.length-1]); pts=nx;
+      }
+      var t=lv/depth, pres=bandP(Math.min(5,1+lv)), dfr=frontOf(depthZ(-lv*.8));
+      ctx.beginPath(); ctx.moveTo(cx+pts[0][0],cy+pts[0][1]);
+      for(i=1;i<pts.length;i++) ctx.lineTo(cx+pts[i][0],cy+pts[i][1]);
+      if(P.glow>4&&lv>=depth-1){
+        ctx.strokeStyle=palColor(t,P.glow/100*.28*pres*dim*(.4+.6*dfr)); ctx.lineWidth=6*(.6+.65*dfr); ctx.stroke();
+      }
+      ctx.strokeStyle=palColor(t,(lv===depth?.30+.65*pres:.05+.5*pres)*dim*(.45+.55*dfr));
+      ctx.lineWidth=Math.max(.6,(2.4-lv*.25)*(.5+.75*pres)*(.6+.7*dfr)); ctx.stroke();
+    }
+  }
+  var tw=P.twist/100*1.4;
+  flake(R*(.76+.16*bandP(1)+.07*bandH(1)+beatPulse*.03),rotation,false,1);
+  flake(R*(.44+.13*bandP(2)+.05*bandH(2)),-rotation*1.3+tw,true,.85);
+  flake(R*(.19+.10*bandP(4)+.04*bandH(4)),rotation*1.8-tw,false,.8);
+  drawSpectrumRing(cx,cy,R*1.10);
+}
+/* ---- dragon curve: one strip of paper folded in half again and again ---- */
+function drawDragon(cx,cy,R){
+  var arms=Math.max(2,Math.min(6,Math.round(P.symmetry/2)+1)), n=Math.max(6,Math.min(arms>4?9:10,Math.round(P.depth)+3)), N=1<<n;
+  var m=P.morph/100, fold=Math.PI/2*(1-.30*m*(.5-.5*Math.cos(morphPhase*.45))*(1.15-.5*bandP(2))+.05*bandH(0)+.025*P.twist/100*Math.sin(morphPhase*.8));
+  var X=new Float32Array(N+1),Y=new Float32Array(N+1),a=0,far=1e-6,i;
+  for(i=0;i<N;i++){
+    X[i+1]=X[i]+Math.cos(a); Y[i+1]=Y[i]+Math.sin(a);
+    var d=X[i+1]*X[i+1]+Y[i+1]*Y[i+1]; if(d>far) far=d;
+    var k=i+1; a+=(((k&-k)<<1)&k)?-fold:fold;            /* which way this crease goes */
+  }
+  var sc=R*(.90+.14*bandP(1)+.06*bandH(1)+beatPulse*.03)/Math.sqrt(far), parts=16, step=N/parts;
+  ctx.lineCap="round"; ctx.lineJoin="round";
+  for(var q=0;q<parts;q++){
+    var t=q/(parts-1), b=1+t*4, bi=Math.min(4,Math.floor(b)), pres=bandP(bi)+(bandP(bi+1)-bandP(bi))*(b-bi), dfr=frontOf(depthZ(-t*3));
+    ctx.beginPath();
+    for(var r=0;r<arms;r++){
+      var th=rotation+r/arms*Math.PI*2, co=Math.cos(th)*sc, si=Math.sin(th)*sc;
+      for(i=q*step;i<=(q+1)*step;i++){
+        var px=cx+X[i]*co-Y[i]*si, py=cy+X[i]*si+Y[i]*co;
+        if(i===q*step) ctx.moveTo(px,py); else ctx.lineTo(px,py);
+      }
+    }
+    if(P.glow>4){ ctx.strokeStyle=palColor(t,P.glow/100*.22*pres*(.4+.6*dfr)); ctx.lineWidth=5.5*(.6+.6*dfr); ctx.stroke(); }
+    ctx.strokeStyle=palColor(t,(.14+.80*pres)*(.45+.55*dfr)); ctx.lineWidth=Math.max(.7,(n>8?1.5:2.1)*(.55+.75*pres)*(.6+.7*dfr)); ctx.stroke();
+  }
+  drawSpectrumRing(cx,cy,R*1.10);
+}
+
 function drawCurrentShape(cx,cy,R){
   if(shape==="bloom") drawBloom(cx,cy,R);
   else if(shape==="tree") drawTree(cx,cy,R);
   else if(shape==="sierpinski") drawSierpinski(cx,cy,R);
+  else if(shape==="julia") drawJulia(cx,cy,R);
+  else if(shape==="mandel") drawMandel(cx,cy,R);
+  else if(shape==="koch") drawKoch(cx,cy,R);
+  else if(shape==="dragon") drawDragon(cx,cy,R);
   else drawOrbit(cx,cy,R);
 }
 
@@ -8164,6 +9019,114 @@ function mixEntries(dt){
                   scale:0.90+e*0.10,rot:-(1-e)*0.045});
   }
   return entries.filter(function(en){ return en.alpha>0.004; });
+}
+/* ---- blend modes: how each layer meets the ones under it ----
+   Normal   the brighter of the two shows (how it always worked)
+   Add      crossings glow brighter
+   Screen   softer, dreamier glow
+   Difference  colors flip where layers cross
+   Multiply ink on paper: a soft light fades up behind, this layer cuts
+            into it as dark ink, then the light fades out to neon again
+   Subtract the same, but each shape takes its own color out of the light
+   "Light behind" off: Multiply and Subtract cut straight into the dark
+   picture, all the time
+   Blended layers are laid over the finished frame and never go back into
+   the trails: fed back, Add would burn to white and Difference would
+   flicker. Each keeps its own fading trail instead. */
+function blendOf(id){ return SN.solo?"normal":mixBlends[id]||"normal"; }
+function cutsDark(id){ var m=blendOf(id); return m==="multiply"||m==="subtract"; }
+function lightOf(id){ return cutsDark(id)&&mixLights[id]!==false; }
+function blendCanvas(key,k){
+  var b=blendBuf[key]; if(!b){ var c=document.createElement("canvas"); b=blendBuf[key]={cv:c,g:c.getContext("2d"),used:0}; }
+  var w=Math.max(2,Math.round(W*DPR*k)), h=Math.max(2,Math.round(H*DPR*k));
+  if(b.cv.width!==w||b.cv.height!==h){ b.cv.width=w; b.cv.height=h; b.used=0; }
+  if(lastFrame-b.used>400){ b.g.setTransform(1,0,0,1,0,0); b.g.globalCompositeOperation="source-over"; b.g.globalAlpha=1; b.g.fillStyle="#000"; b.g.fillRect(0,0,w,h); }
+  b.used=lastFrame; b.k=k; return b;
+}
+/* draw one layer by itself, on black, with its own trail */
+function blendLayer(en,key,dt,cx,cy,R,now,asInk){
+  var b=blendCanvas(key,.8), g=b.g, keep=ctx;
+  g.setTransform(1,0,0,1,0,0); g.globalAlpha=1; g.globalCompositeOperation="source-over";
+  g.fillStyle="rgba(0,0,0,"+Math.max(.18,1-P.trails/100*.86).toFixed(3)+")"; g.fillRect(0,0,b.cv.width,b.cv.height);
+  g.setTransform(DPR*b.k,0,0,DPR*b.k,0,0); g.lineJoin="round";
+  ctx=g; inkDraw=!!asInk;
+  try{ drawMixLayer({id:en.id,alpha:1,scale:en.scale,rot:en.rot},dt,cx,cy,R,now); }
+  finally{ inkDraw=false; ctx=keep; }
+  return b.cv;
+}
+function layOver(src,op,alpha){
+  ctx.save(); ctx.globalCompositeOperation=op; ctx.globalAlpha=Math.max(0,Math.min(1,alpha));
+  ctx.drawImage(src,0,0,W,H); ctx.restore();
+}
+/* the light behind Multiply: up over two seconds, holds, down over
+   nearly three, rests in neon, and comes back on a big hit */
+function inkClock(dt,want){
+  ink.t+=dt;
+  if(!want){ ink.phase="off"; ink.v=Math.max(0,ink.v-dt/.9); return; }
+  if(ink.phase==="off"){ ink.phase="rise"; ink.t=0; }
+  var up=reduced?3.5:2, down=reduced?4:2.8;
+  if(ink.phase==="rise"){ ink.v=Math.min(1,ink.v+dt/up); if(ink.v>=1){ ink.phase="hold"; ink.t=0; } }
+  else if(ink.phase==="hold"){ if(ink.t>8){ ink.phase="fall"; ink.t=0; } }
+  else if(ink.phase==="fall"){ ink.v=Math.max(0,ink.v-dt/down); if(ink.v<=0){ ink.phase="rest"; ink.t=0; } }
+  else if(ink.t>13||(ink.t>7&&bandH(0)>.55)){ ink.phase="rise"; ink.t=0; }
+}
+function drawBlends(list,dt,cx,cy,R,now){
+  var cuts=list.filter(function(en){ return cutsDark(en.id); });
+  inkClock(dt,cuts.some(function(en){ return lightOf(en.id); }));
+  var L=ink.v*ink.v*(3-2*ink.v), white=function(g){ g.fillStyle="#fff"; g.fillRect(0,0,W,H); };
+  list.forEach(function(en){
+    var m=blendOf(en.id), op=BLEND_OP[m];
+    if(op) layOver(blendLayer(en,en.id,dt,cx,cy,R,now),op,en.alpha*(m==="add"?.85:1));
+    else if(lightOf(en.id)&&L<.995) layOver(blendLayer(en,en.id,dt,cx,cy,R,now),"lighten",en.alpha*(1-L));  /* neon side */
+  });
+  if(L>.004){
+    /* paper: a soft glow in the palette's own colors, never bare white */
+    var g=ctx.createRadialGradient(cx,cy,R*.1,cx,cy,Math.max(W,H)*.72);
+    [[0,.15,.62],[.5,.5,.50],[1,.85,.26]].forEach(function(s){
+      var c=palColor(s[1],1).match(/[\d.]+/g)||[200,200,220];
+      g.addColorStop(s[0],"rgb("+[0,1,2].map(function(i){ return Math.round((c[i]*.42+255*.58)*(s[2]+.30)); }).join(",")+")");
+    });
+    ctx.save(); ctx.globalCompositeOperation="source-over"; ctx.globalAlpha=L*.94; ctx.fillStyle=g; ctx.fillRect(0,0,W,H); ctx.restore();
+  }
+  cuts.forEach(function(en){
+    var lit=lightOf(en.id), k=lit?L:1; if(k<.004) return;
+    if(blendOf(en.id)==="multiply"){
+      var c=blendLayer(en,en.id+":ink",lit&&L<.995?0:dt,cx,cy,R,now,true), b=blendCanvas("inkneg",.8);
+      b.g.setTransform(1,0,0,1,0,0); b.g.globalAlpha=1; b.g.globalCompositeOperation="source-over"; b.g.fillStyle="#fff"; b.g.fillRect(0,0,b.cv.width,b.cv.height);
+      b.g.globalCompositeOperation="difference"; b.g.drawImage(c,0,0);                      /* lines become ink */
+      layOver(b.cv,"multiply",Math.min(1,k*en.alpha*1.25));
+    }else{
+      /* there is no built-in subtract: flip the picture, add the layer, flip it back */
+      var q=blendLayer(en,en.id+":sub",lit&&L<.995?0:dt,cx,cy,R,now);
+      ctx.save(); ctx.globalAlpha=1; ctx.globalCompositeOperation="difference"; white(ctx);
+      ctx.globalCompositeOperation="lighter"; ctx.globalAlpha=Math.min(1,k*en.alpha*1.1); ctx.drawImage(q,0,0,W,H);
+      ctx.globalAlpha=1; ctx.globalCompositeOperation="difference"; white(ctx); ctx.restore();
+    }
+  });
+}
+/* outside the trail engine the stage itself holds the trails, so the
+   clean picture is put back before each new frame */
+function blendRestore(){
+  if(!blendBaseOn) return;
+  if(blendBaseOn===ctx.canvas&&blendBase.width===ctx.canvas.width&&blendBase.height===ctx.canvas.height){
+    ctx.save(); ctx.setTransform(1,0,0,1,0,0); ctx.globalAlpha=1; ctx.globalCompositeOperation="copy"; ctx.drawImage(blendBase,0,0); ctx.restore();
+  }
+  blendBaseOn=null;
+}
+function blendKeep(){
+  if(!blendBase) blendBase=document.createElement("canvas");
+  if(blendBase.width!==ctx.canvas.width||blendBase.height!==ctx.canvas.height){ blendBase.width=ctx.canvas.width; blendBase.height=ctx.canvas.height; }
+  var g=blendBase.getContext("2d"); g.globalCompositeOperation="copy"; g.drawImage(ctx.canvas,0,0); blendBaseOn=ctx.canvas;
+}
+function setBlend(id,mode){
+  mixBlends[id]=mode;
+  if(lightOf(id)&&ink.phase!=="hold"){ ink.phase="rise"; ink.t=0; }
+  syncMixUI();
+}
+function setLight(id,on){
+  mixLights[id]=on;
+  if(on&&ink.phase!=="hold"){ ink.phase="rise"; ink.t=0; }
+  syncMixUI();
 }
 function drawMixLayer(entry,dt,cx,cy,R,now){
   ctx.save();
@@ -8238,7 +9201,7 @@ function captureLookState(){
   var levels={};
   mixLayers.forEach(function(id){ levels[id]=mixLevel(id); });
   return {
-    mixLayers:mixLayers.slice(), mixMode:mixMode, mixLevels:levels,
+    mixLayers:mixLayers.slice(), mixMode:mixMode, mixLevels:levels, mixBlends:Object.assign({},mixBlends), wordStyle:wordStyle, mixLights:Object.assign({},mixLights),
     morphSpeed:morphSpeed,
     shape:shape, palette:palette, polyShape:polyShape,
     vidMode:vidMode, picMode:picMode, videoAudioMuted:videoAudioMuted,
@@ -8263,7 +9226,7 @@ function applyLookState(st){
   if(st.FB) FB_SLIDERS.forEach(function(s){
     FB[s[0]]=clampNum(st.FB[s[0]],0,100,FB[s[0]]);
   });
-  if(["bloom","tree","sierpinski","orbit"].indexOf(st.shape)>=0)
+  if(FRACTAL_IDS.indexOf(st.shape)>=0)
     shape=st.shape;
   if(PALETTES[st.palette]) palette=st.palette;
   paletteBlend=null;
@@ -8301,6 +9264,13 @@ function applyLookState(st){
   if(st.mixLevels) Object.keys(st.mixLevels).forEach(function(id){
     if(MIX_LAYER_MAP[id]) mixLevels[id]=clampNum(st.mixLevels[id],0,100,100);
   });
+  mixLights={};
+  if(st.mixLights) Object.keys(st.mixLights).forEach(function(id){ if(MIX_LAYER_MAP[id]) mixLights[id]=st.mixLights[id]!==false; });
+  if(st.wordStyle) setWordStyle(st.wordStyle);
+  mixBlends={};                       /* older looks: everything Normal */
+  if(st.mixBlends) Object.keys(st.mixBlends).forEach(function(id){
+    if(MIX_LAYER_MAP[id]&&BLENDS.some(function(m){return m[0]===st.mixBlends[id];})) mixBlends[id]=st.mixBlends[id];
+  });
   morphSpeed=clampNum(st.morphSpeed,2,12,5);
   applyVsState(st.VS); /* older presets: vortex/spin/creeper off */
   mixMode=(st.mixMode==="morph")?"morph":"overlay";
@@ -8321,8 +9291,9 @@ function surpriseMe(){
     var pool=ids.slice(), n=pick([1,1,2,2,3]); st.mixLayers=[];
     while(n--) st.mixLayers.push(pool.splice(Math.floor(Math.random()*pool.length),1)[0]);
   }while(st.mixLayers.join()===was);
-  st.shape=st.mixLayers.filter(isFractalLayer)[0]||pick(["bloom","tree","sierpinski","orbit"]);
-  st.mixMode=st.mixLayers.length>1?pick(["overlay","morph"]):"overlay"; st.mixLevels={};
+  st.shape=st.mixLayers.filter(isFractalLayer)[0]||pick(FRACTAL_IDS);
+  st.mixMode=st.mixLayers.length>1?pick(["overlay","morph"]):"overlay"; st.mixLevels={}; st.mixBlends={};
+  if(st.mixLayers.length>1&&Math.random()<.45) st.mixBlends[st.mixLayers[st.mixLayers.length-1]]=pick(["add","screen","difference","multiply","subtract"]);
   SLIDERS.forEach(function(s){ if(s[0]!=="sensitivity") st.P[s[0]]=rnd(s[2]+(s[3]-s[2])*.2,s[2]+(s[3]-s[2])*.85); });
   FB_SLIDERS.forEach(function(s){ st.FB[s[0]]=rnd(25,80); });
   applyLookState(st);
@@ -8578,38 +9549,6 @@ function drawOutputFrame(){
   outputCtx.fillStyle="#000";
   outputCtx.fillRect(0,0,tw,th);
   outputCtx.drawImage(canvas,sx,sy,sw,sh,0,0,tw,th);
-  /* plain caption box mode: the words ride to the TV too, so deaf
-     listeners on the big screen are never left out */
-  if(ccOn&&!wordMorphOn&&captionFinalText){
-    var fs=Math.max(20,Math.round(th*0.042));
-    outputCtx.font="760 "+fs+"px system-ui,sans-serif";
-    outputCtx.textAlign="center"; outputCtx.textBaseline="bottom";
-    var words=captionFinalText.split(/\s+/), lines=[], line="";
-    words.forEach(function(w){
-      var test=line?line+" "+w:w;
-      if(outputCtx.measureText(test).width>tw*0.88&&line){
-        lines.push(line); line=w;
-      }else line=test;
-    });
-    if(line) lines.push(line);
-    lines=lines.slice(-3);
-    var lh=fs*1.32, boxH=lh*lines.length+fs*0.7;
-    var boxW=0;
-    lines.forEach(function(l){
-      boxW=Math.max(boxW,outputCtx.measureText(l).width);
-    });
-    boxW=Math.min(tw*0.94,boxW+fs*1.4);
-    outputCtx.fillStyle="rgba(0,0,0,.85)";
-    outputCtx.fillRect((tw-boxW)/2,th-boxH-fs*0.8,boxW,boxH);
-    outputCtx.strokeStyle="rgba(0,229,255,.55)";
-    outputCtx.lineWidth=2;
-    outputCtx.strokeRect((tw-boxW)/2,th-boxH-fs*0.8,boxW,boxH);
-    outputCtx.fillStyle="#fff";
-    lines.forEach(function(l,i){
-      outputCtx.fillText(l,tw/2,
-        th-fs*0.8-fs*0.35-(lines.length-1-i)*lh);
-    });
-  }
 }
 function fullscreenOnSecondScreen(){
   function fallback(reason){
@@ -9062,7 +10001,15 @@ function loop(now){
   var vsOn=vsActive();
   if(vsOn) beginVsFrame();
   else { vsWasActive=false; vsRound=0; }
-  var entries=mixEntries(dt);
+  var entries=mixEntries(dt), snPicNow=null;
+  SN.solo=snSolo()&&(!!SN.run||snInside());
+  if(SN.solo){                          /* the snake carries one visual at a time */
+    var snId=snNow(); snPicNow=snInside()?null:snPic(snId);
+    entries=snPicNow||snInside()?[]:[{id:snId,alpha:Math.max(.35,mixLevel(snId)/100),scale:1,rot:0}];
+  }
+  var blended=entries.filter(function(en){ return blendOf(en.id)!=="normal"; });
+  var plain=blended.length?entries.filter(function(en){ return blendOf(en.id)==="normal"; }):entries;
+  var overlays=blended.length>0||ink.v>0;
   var hasFractalEntry=entries.some(function(en){
     return isFractalLayer(en.id)||en.id==="echo";
   });
@@ -9079,16 +10026,19 @@ function loop(now){
       drawBackdrop(cx,cy,R,now);
       ctx.globalAlpha=1;
     }
-    entries.forEach(function(en){ drawMixLayer(en,dt,cx,cy,R,now); });
+    plain.forEach(function(en){ drawMixLayer(en,dt,cx,cy,R,now); });
     ctx.globalCompositeOperation="source-over";
     ctx.globalAlpha=1;
     copyFeedback(); /* words and pictures stay clean of the trails */
-    drawPictures(W/2,H/2,now);
+    blendBaseOn=null;
+    if(overlays) drawBlends(blended,dt,cx,cy,R,now);
+    snShowPics(snPicNow,now);
   }else{
     /* fractal-only overlay: no trail engine, the frame fades
        like before (GTouch bends the finished picture) */
     /* trails: fade previous frame instead of clearing */
     var fade=1-(P.trails/100)*0.92;
+    blendRestore();
     ctx.globalCompositeOperation="source-over";
     ctx.fillStyle="rgba(2,0,6,"+fade.toFixed(3)+")";
     ctx.fillRect(0,0,W,H);
@@ -9096,14 +10046,15 @@ function loop(now){
     /* video behind everything, then the picture tunnel, then
        fractal geometry glowing over both */
     drawVideoLayer(cx,cy,R,now);
-    drawPictures(W/2,H/2,now);
+    snShowPics(snPicNow,now);
     ctx.globalCompositeOperation="lighter";
     drawDepthField(cx,cy,R,now,1);
     ctx.globalAlpha=mediaGeometryDim(); /* geometry glows over, media stays readable */
     drawBackdrop(cx,cy,R,now);
     ctx.globalAlpha=1;
-    entries.forEach(function(en){ drawMixLayer(en,dt,cx,cy,R,now); });
+    plain.forEach(function(en){ drawMixLayer(en,dt,cx,cy,R,now); });
     ctx.globalAlpha=1;
+    if(overlays){ ctx.globalCompositeOperation="source-over"; blendKeep(); drawBlends(blended,dt,cx,cy,R,now); }
   }
   if(vsOn) endVsFrame(dt); /* the whole picture, swept and swirled */
   drawTunnelVignette();
