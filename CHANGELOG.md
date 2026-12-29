@@ -1,5 +1,9 @@
 # Change log
 
+## 2026-12-28 · Gmorph page updated to version 33
+
+- Replaced `gmorph/index.html` (version 31) with version 33: four cities to fly through (Rome, New York, Tokyo and Egypt), six more word styles, and word style buttons that each preview themselves. No other page changed, and the portfolio still does not link to it.
+
 ## 2026-12-28 · Gmorph page updated to version 31
 
 - Replaced `gmorph/index.html` (version 29) with version 31: faster drawing, four more fractals, layering and blends, the snake and column flight, smoke words and folded explanations. No other page changed, and the portfolio still does not link to it.
