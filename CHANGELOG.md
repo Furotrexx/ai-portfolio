@@ -1,5 +1,10 @@
 # Change log
 
+## 2026-12-30 · Gmorph page updated to version 41
+
+- Replaced `gmorph/index.html` (version 33) with version 41: a color and a draggable row for each section, a play bar with an end-of-song warning, remembered settings, microphone listening that stops the main track, and captions made on the visitor's device for any song.
+- Added `gmorph/ears/`, 17 files holding the caption speech model (NVIDIA Parakeet TDT-CTC 110M, CC BY 4.0) and its runner (ONNX Runtime Web, MIT). They load only when a visitor uses captions that need them. No other page changed, and the portfolio still does not link to Gmorph.
+
 ## 2026-12-28 · Gmorph page updated to version 33
 
 - Replaced `gmorph/index.html` (version 31) with version 33: four cities to fly through (Rome, New York, Tokyo and Egypt), six more word styles, and word style buttons that each preview themselves. No other page changed, and the portfolio still does not link to it.
