@@ -1,5 +1,9 @@
 # Change log
 
+## 2026-12-30 · Gmorph page open to search engines
+
+- Removed the `noindex` tag from `gmorph/index.html` so search engines may list the page. Version 41 is otherwise unchanged. No other page changed.
+
 ## 2026-12-30 · Gmorph page updated to version 41
 
 - Replaced `gmorph/index.html` (version 33) with version 41: a color and a draggable row for each section, a play bar with an end-of-song warning, remembered settings, microphone listening that stops the main track, and captions made on the visitor's device for any song.
