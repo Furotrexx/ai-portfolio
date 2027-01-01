@@ -1,5 +1,9 @@
 # Change log
 
+## 2027-01-01 · Gmorph page updated to version 56
+
+- Replaced `gmorph/index.html` (version 52) with version 56: the microphone works on an iPad, with a meter that shows it hearing; Send to TV always says what is missing; and a steadier picture on the TV. While a picture is on a TV, a line of status (never sound) goes with it to TV Bridge on the visitor's own network. Versions 53 to 55 were never on this page. No other page changed.
+
 ## 2027-01-01 · Gmorph page updated to version 52
 
 - Replaced `gmorph/index.html` (version 51) with version 52: pick a TV by name instead of typing a code, and a controller layout that tucks the picture under a Preview tab while it is on the TV. No other page changed.
