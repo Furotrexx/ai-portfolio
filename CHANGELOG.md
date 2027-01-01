@@ -1,5 +1,10 @@
 # Change log
 
+## 2027-01-01 · Gmorph page updated to version 51
+
+- Replaced `gmorph/index.html` (version 41) with version 51: a TV button that sends the picture to a TV through TV Bridge on the visitor's own Wi-Fi, playlists that blend on the beat, pictures, video and logos in the visuals, more word fonts, AIFF songs, and visuals that morph without jumping.
+- Added `gmorph/beat/` (Beat This! small model, MIT), `gmorph/depth/` (Depth Anything V2 Small, Apache 2.0) and `gmorph/songs/` (the built-in song and a 30-second test video, both by Levi Brown). The model files load only when a visitor uses the features that need them. No other page changed, and the portfolio still does not link to Gmorph.
+
 ## 2026-12-30 · Gmorph page open to search engines
 
 - Removed the `noindex` tag from `gmorph/index.html` so search engines may list the page. Version 41 is otherwise unchanged. No other page changed.
