@@ -913,11 +913,13 @@
 .stage.on-tv.pb-idle .pb-fade,.stage.on-tv.pb-idle .track{opacity:1;pointer-events:auto}
 .stage.on-tv{height:148px;transition:height .3s ease} .stage.on-tv:not(.tv-peek) #fractal{opacity:0;pointer-events:none}
 .stage.on-tv #fractal{position:absolute;left:50%;top:0;transform-origin:50% 0;margin-left:calc(var(--pw,320px)/-2);width:var(--pw,320px)!important;height:calc(var(--pw,320px)*.5625)!important;min-height:0!important}
+.stage.on-tv #sndAsk{bottom:auto;top:50%;transform:translate(-50%,-50%)}
 .stage.on-tv.tv-peek{height:calc(var(--pw,320px)*.5625)}
 .stage.on-tv+.tv-tab{display:flex;align-items:center;justify-content:center;gap:10px;flex:0 0 auto;align-self:center;position:relative;z-index:31;margin:-1px auto 0;min-height:46px;padding:0 24px;border:1px solid var(--line);border-top:0;border-radius:0 0 18px 18px;background:#12081f;color:#fff;font:800 15px system-ui,sans-serif;cursor:pointer}
 .tv-tab i{width:9px;height:9px;border-radius:50%;background:#7dffa6} .tv-tab svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;transition:transform .2s} .tv-tab[aria-expanded="true"] svg{transform:rotate(180deg)}
-.tvb-big{width:100%;min-height:60px;border-radius:16px;border:0;background:#00e5ff;color:#001418;font:800 20px system-ui,sans-serif;cursor:pointer} .tvb-big:disabled{opacity:.45} .tvb details .tvb-code{margin:10px 0} .tvb details .tvb-row{margin-top:12px}
+.tvb-big{width:100%;min-height:60px;border-radius:16px;border:0;background:#00e5ff;color:#001418;font:800 20px system-ui,sans-serif;cursor:pointer} .tvb .dim{opacity:.5} .tvb-or{font-size:15px!important} .tvb-v{color:#a596c4;font-size:12px}
 @media (prefers-reduced-motion:reduce){.stage.on-tv,.tv-tab svg{transition:none}}
+#micMeter{flex:1 0 100%;display:flex;align-items:center;gap:12px;margin:0 0 10px;font-size:15px} #micMeter[hidden]{display:none} #micMeter i{flex:1;height:14px;border-radius:7px;background:#000;border:1px solid rgba(255,255,255,.3);overflow:hidden;display:block} #micMeter u{display:block;height:100%;width:0;background:linear-gradient(90deg,#19e68c,#ffd60a 75%,#ff3b6b);transition:width .2s linear} #micMeter span{min-width:9em;text-align:right;font-weight:700}
 </style>
 </head>
 <body>
@@ -1437,7 +1439,7 @@
       <button class="src-btn" id="muteVideoBtn2" aria-pressed="false" title="Mute video audio — silence the Test video or a video loaded as the song while it keeps playing behind the effects; the fractals still dance to its sound. A separate song keeps playing, and a Video backdrop always loops silently. Tap again to bring the video sound back.">Mute video audio</button>
       <button class="src-btn" id="micBtn" aria-pressed="false" title="Use the mic — tap again while it's live to turn it off">Use mic</button>
       <select id="micPick" hidden aria-label="Which input to listen to" title="Which input to listen to — a mic, or a mixer / audio interface plugged in"></select>
-      <div id="spkRow" role="group" aria-label="Speaker timing"><b>Speaker timing</b><span class="spk"><button type="button" id="spkLess" aria-label="Picture earlier">−</button><output id="spkVal" aria-live="polite">Off</output><button type="button" id="spkMore" aria-label="Picture later">+</button></span><small id="spkNote"></small><button type="button" id="sndNew">Restart sound</button><small id="sndSay"></small></div>
+      <div id="spkRow" role="group" aria-label="Speaker timing"><div id="micMeter" hidden><b>Hearing the room</b><i aria-hidden="true"><u></u></i><span aria-live="polite"></span></div><b>Speaker timing</b><span class="spk"><button type="button" id="spkLess" aria-label="Picture earlier">−</button><output id="spkVal" aria-live="polite">Off</output><button type="button" id="spkMore" aria-label="Picture later">+</button></span><small id="spkNote"></small><button type="button" id="sndNew">Restart sound</button><small id="sndSay"></small></div>
       <input type="file" id="fileInput" accept="audio/*,.mp3,.wav,.wave,.aif,.aiff,.aifc,.aac,.m4a,.alac,.ogg,.flac" hidden>
       <input type="file" id="picInput" accept="image/*" multiple hidden>
       <div class="pic-strip" id="picStrip" hidden>
@@ -3055,8 +3057,14 @@ var Out=(function(){
   function tapped(){ return performance.now()-lastTap<900||!!(navigator.userActivation&&navigator.userActivation.isActive); }
   function get(){ return {AC:AC,an:analyser,ma:master,ms:mediaSrc,eq:eqIn,mq:micEqIn,pw:picWait,fd:freqData,td:timeData,ch:eqChains.slice(),un:audioUnlocked}; }
   function put(e){ AC=e.AC; analyser=e.an; master=e.ma; mediaSrc=e.ms; eqIn=e.eq; micEqIn=e.mq; picWait=e.pw; freqData=e.fd; timeData=e.td; audioUnlocked=e.un; eqChains.length=0; e.ch.forEach(function(c){ eqChains.push(c); }); }
+  /* On an iPad, opening the microphone switches the whole device to record-and-play, and an engine that was already running
+     can be left standing still: everything looks on, and nothing is heard. So the microphone gets a fresh one. The song's
+     engine waits, and comes back when the microphone goes off. */
+  var stash=null;
+  function micIn(){ if(stash||!AC) return; var was=get(); try{ AC=null; mediaSrc=null; eqChains.length=0; audioUnlocked=false; fresh=true; ensureAudio(); fresh=false; stash=was; try{ was.AC.onstatechange=null; was.AC.suspend().catch(function(){}); }catch(e){} var r=AC.resume(); if(r&&r.catch) r.catch(function(){}); applyEQ(); apply(); }catch(e){ fresh=false; put(was); stash=null; } }
+  function micOut(){ if(!stash) return; var m=get(); put(stash); stash=null; m.AC.onstatechange=null; try{ m.AC.close().catch(function(){}); }catch(e){} AC.onstatechange=engineState; var r=AC.resume(); if(r&&r.catch) r.catch(function(){}); applyEQ(); apply(); }
   function beside(){ var cur=get(), made=null; try{ AC=null; mediaSrc=null; eqChains.length=0; audioUnlocked=false; busy=false; ensureAudio(); unlockAudio(); made=get(); var r=AC.resume(); if(r&&r.catch) r.catch(function(){}); made.ma.gain.cancelScheduledValues(0); made.ma.gain.value=0; }catch(e){ made=null; } busy=true; put(cur); return made; }
-  function offer(m){ var b=$("sndAsk"); if(!b) return; b.hidden=!m; if(m) b.textContent=m; }
+  function offer(m){ var b=$("sndAsk"); if(!b) return; if(b.dataset.mic) return; if(mode==="mic") m=""; b.hidden=!m; if(m) b.textContent=m; }
   function reopen(hand){
     if(!AC) return Promise.resolve(false); if(busy){ again=true; return Promise.resolve(false); }
     if(PL.mixing()){ if(hand) PL.settle(); else{ stale=true; setTimeout(function(){ if(stale) reopen(); },1500); return Promise.resolve(false); } }
@@ -3106,12 +3114,14 @@ var Out=(function(){
   if(navigator.mediaDevices&&navigator.mediaDevices.addEventListener) navigator.mediaDevices.addEventListener("devicechange",changed);
   setInterval(look,2000);
   $("spkLess").addEventListener("click",function(){ by(-20); }); $("spkMore").addEventListener("click",function(){ by(20); }); $("sndNew").addEventListener("click",function(){ reopen(true); }); $("sndAsk").addEventListener("click",function(){ if(!stale) reopen(true); }); paint();
-  return {wait:function(){ return wait()/1000; },by:by,paint:paint,apply:apply,reopen:reopen,onPlay:function(){ if((stale||(touchOS&&idle&&performance.now()-idle>20000))&&mediaSrc) reopen(); },isBusy:function(){ return busy; },changed:changed};
+  return {micIn:micIn,micOut:micOut,touch:touchOS,wait:function(){ return wait()/1000; },by:by,paint:paint,apply:apply,reopen:reopen,onPlay:function(){ if((stale||(touchOS&&idle&&performance.now()-idle>20000))&&mediaSrc) reopen(); },isBusy:function(){ return busy; },changed:changed};
 })();
+var fresh=false;
+function engineState(){ if(intendedPlaying){ resumeAudio(); tryResumeAfterInterruption(); } else if(mode==="mic") resumeAudio(); }
 function ensureAudio(){
   if(AC) { resumeAudio(); return; }
   var Ctor=window.AudioContext||window.webkitAudioContext;
-  try{ AC=new Ctor({latencyHint:"playback"}); }catch(e){ AC=new Ctor(); }   /* room to spare: this is for listening, and a full buffer never crackles */
+  try{ AC=new Ctor({latencyHint:fresh?"interactive":"playback"}); }catch(e){ AC=new Ctor(); }   /* room to spare: this is for listening, and a full buffer never crackles */
   analyser=AC.createAnalyser();
   analyser.fftSize=2048;
   /* responsive, wide-dynamic analysis: bands must be able to truly
@@ -3144,9 +3154,7 @@ function ensureAudio(){
   /* route changes (CarPlay connecting, a call ending) can suspend or
      interrupt the context mid-song: if the user meant it to be
      playing, bring the sound back without another tap */
-  AC.onstatechange=function(){
-    if(intendedPlaying){ resumeAudio(); tryResumeAfterInterruption(); }
-  };
+  AC.onstatechange=engineState;
 }
 /* The very first touch anywhere wakes the audio engine, so by the
    time a play button is tapped the context is already running and
@@ -3526,6 +3534,7 @@ function turnOffSource(labelHtml){
 function stopMic(){
   if(micSrc){ try{micSrc.disconnect();}catch(e){} micSrc=null; }
   if(micStream){ micStream.getTracks().forEach(function(tr){tr.stop();}); micStream=null; }
+  Out.micOut();
   if(!recogWanted) setAudioSessionType("playback");
 }
 function pauseAll(silent){
@@ -4200,6 +4209,24 @@ $("micBtn").addEventListener("click",function(){
   if(mode==="mic"){ $("micPick").hidden=true; turnOffSource("Mic"); return; }
   startMic("");
 });
+var MicW=(function(){
+  var W={stuck:false,say:"off"}, buf=null, bad=0, tries=0, at=0, clock=-1, n=0, lvl=0, zero=0, why="", again=false;
+  function restart(){ at=performance.now(); W.stuck=true; zero=0; bad=0; lvl=0; clock=-1; again=true; setTimeout(function(){ again=false; },6000); if(micStream) micStream.getTracks().forEach(function(t){ t.stop(); }); startMicNow(); }
+  W.tap=function(){ bad=0; tries=0; restart(); };
+  setInterval(function(){ var on=mode==="mic"&&!!micStream, row=$("micMeter"), ask=$("sndAsk"); row.hidden=!on; if(!on){ if(again) return; bad=tries=zero=0; lvl=0; clock=-1; W.say="off"; if(mode!=="mic") W.stuck=false; if(ask.dataset.mic){ delete ask.dataset.mic; ask.hidden=true; } return; }
+    if(!analyser||document.hidden) return; if(!buf||buf.length!==analyser.fftSize) buf=new Float32Array(analyser.fftSize); analyser.getFloatTimeDomainData(buf); var s=0; for(var i=0;i<buf.length;i++) s+=buf[i]*buf[i]; s=Math.sqrt(s/buf.length); lvl=Math.max(s,lvl*.9); zero=s===0?zero+1:0;
+    if(++n%5) return; row.querySelector("u").style.width=Math.round(Math.max(0,Math.min(1,1+Math.log10(Math.max(1e-6,lvl))/3))*100)+"%";
+    if(n%20) return; var t=micStream.getAudioTracks()[0], c=AC.currentTime, moving=c!==clock; clock=c;
+    why=!t||t.readyState==="ended"?"ended":t.muted?"muted":AC.state!=="running"||!moving?"engine "+AC.state:zero>=80?"silent":"";
+    W.say=(why||"hearing")+", level "+lvl.toFixed(4)+", engine "+AC.state+" "+AC.sampleRate+" at "+c.toFixed(0)+" s, track "+(t?t.readyState+(t.muted?" muted":""):"none")+", restarts "+tries;
+    bad=why?bad+1:0; if(!why&&lvl>0) tries=0;
+    row.querySelector("span").textContent=why?why==="muted"?"Muted by the iPad":"Nothing yet\u2026":lvl<.002?"Very quiet":"Yes";
+    if(bad===1&&AC.state!=="running") resumeAudio();
+    if(bad>=3&&performance.now()-at>4500){ if(tries<2){ tries++; bad=0; restart(); } else { ask.dataset.mic="1"; ask.textContent="The microphone isn\u2019t hearing anything. Tap here."; ask.hidden=false; } }
+    else if(!why&&ask.dataset.mic){ delete ask.dataset.mic; ask.hidden=true; } },50);
+  $("sndAsk").addEventListener("click",function(){ if(!this.dataset.mic) return; delete this.dataset.mic; this.hidden=true; W.tap(); });
+  return W;
+})();
 function hitCCMic(){ $("ccMicBtn").click(); }
 function startMic(deviceId){ Ask.mic().then(function(yes){ if(yes) startMicNow(deviceId); else setStatus("The microphone stays off. Tap <b>Microphone</b> to be asked again."); }); }
 function startMicNow(deviceId){
@@ -4218,9 +4245,10 @@ function startMicNow(deviceId){
     loadToken++; loadingFile=false; hideLoad();
     pauseAll(true); stopMic();
     micStream=stream;
+    if(Out.touch||MicW.stuck) Out.micIn();
     micSrc=AC.createMediaStreamSource(stream);
     micSrc.connect(micEqIn);   /* EQ into the analysis tap only — no speaker feedback */
-    mode="mic"; currentFile=null; playing=true; setActiveSrc(); setPlayingUI();
+    mode="mic"; currentFile=null; playing=true; setActiveSrc(); setPlayingUI(); $("sndAsk").hidden=true;
     setAudioSessionType("play-and-record");
     setMediaSession("Live mic","Geometric Morphing Fractal Analyzer",[]);
     $("trackName").textContent="Live mic";
@@ -12269,41 +12297,49 @@ var TVB=(function(){
   function fit(){ var s=$("stage"); if(!live){ s.classList.remove("on-tv","tv-peek"); return; } var w=s.clientWidth||320, v=window.innerHeight||700; s.style.setProperty("--pw",Math.round(Math.min(w,v*.34*16/9))+"px"); s.classList.add("on-tv"); s.classList.toggle("tv-peek",peek); var t=$("tvTab"); t.setAttribute("aria-expanded",peek?"true":"false"); t.querySelector("span").textContent=peek?"On the TV \u00b7 Hide preview":"On the TV \u00b7 Preview"; }
   function control(){ if(live&&isFull()) exitFullscreen(); peek=false; fit(); resize(); [60,260,700].forEach(function(ms){ setTimeout(function(){ fit(); resize(); },ms); }); }
   addEventListener("resize",function(){ if(live) fit(); });
-  var KEY="gmorph.tvbridge", addr="", pc=null, cv=null, g=null, stream=null, offer=null, job=null, win=null, live=false, dlg=null, gone=0, making=0;
+  var KEY="gmorph.tvbridge", drawn=0, why="", addr="", pc=null, cv=null, g=null, stream=null, offer=null, job=null, win=null, live=false, dlg=null, gone=0, making=0;
   function ok(a){ var m=/^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})(:\d{2,5})?$/.exec(a||""); if(!m||m.slice(1,5).some(function(n){ return +n>255; })) return ""; var x=+m[1],y=+m[2]; return x===10||x===192&&y===168||x===172&&y>15&&y<32||x===169&&y===254||x===127?a:""; }   /* only an address on your own network */
   try{ addr=ok(localStorage.getItem(KEY)); }catch(e){}
-  (function(){ var m=/[#&]tv=([^&]+)/.exec(location.hash), a=m&&ok(decodeURIComponent(m[1])); if(!m) return; if(a){ addr=a; try{ localStorage.setItem(KEY,a); }catch(e){} } try{ history.replaceState(null,"",location.pathname+location.search); }catch(e){} })();
+  function fromLink(){ var m=/[#&]tv=([^&]+)/.exec(location.hash), a=m&&ok(decodeURIComponent(m[1])); if(!m) return; if(a){ addr=a; try{ localStorage.setItem(KEY,a); }catch(e){} if(dlg){ dlg.querySelector(".tvb-addr").value=a; check(); } } try{ history.replaceState(null,"",location.pathname+location.search); }catch(e){} }
+  fromLink(); addEventListener("hashchange",fromLink);
   function can(){ return !!(window.RTCPeerConnection&&HTMLCanvasElement.prototype.captureStream); }
   function say(t,bad){ if(dlg){ var s=dlg.querySelector(".tvb-say"); s.textContent=t; s.classList.toggle("bad",!!bad); } setOutputStatus(t); }
   function paint(){ ["tvbBtn","tvbPill"].forEach(function(i){ var b=$(i); if(!b) return; b.classList.toggle("active",live); b.setAttribute("aria-pressed",live?"true":"false"); b.textContent=live?"On the TV \u00b7 stop":"Send to TV"; }); var t=$("tvbTop"); t.classList.toggle("active",live); t.classList.toggle("on",live); t.setAttribute("aria-pressed",live?"true":"false"); t.setAttribute("aria-label",live?"Gmorph is on the TV. Stop":"Send to TV"); if(live){ t.style.background="#00e5ff"; t.style.color="#001418"; }else{ t.style.background=""; t.style.color=""; } }
-  function board(){ if(cv) return; cv=document.createElement("canvas"); cv.width=1280; cv.height=720; cv.setAttribute("aria-hidden","true"); cv.style.cssText="position:fixed;left:0;bottom:0;width:2px;height:2px;opacity:.01;pointer-events:none;z-index:-1"; document.body.appendChild(cv); g=cv.getContext("2d",{alpha:false}); g.fillStyle="#000"; g.fillRect(0,0,1280,720); }
+  function board(){ if(cv) cv.remove(); cv=document.createElement("canvas"); cv.width=1280; cv.height=720; cv.setAttribute("aria-hidden","true"); cv.style.cssText="position:fixed;left:0;bottom:0;width:2px;height:2px;opacity:.01;pointer-events:none;z-index:-1"; document.body.appendChild(cv); g=cv.getContext("2d",{alpha:false}); g.fillStyle="#000"; g.fillRect(0,0,1280,720); }
   function shut(){ var was=live; live=false; if(was) control(); clearTimeout(gone); if(pc){ var p=pc; pc=null; p.onconnectionstatechange=p.oniceconnectionstatechange=null; try{ p.close(); }catch(e){} } if(stream){ stream.getTracks().forEach(function(t){ t.stop(); }); stream=null; } offer=null; paint(); }
   /* the picture's side of the handshake, made ready while you read the code off the TV */
-  async function ready(){ var me=++making; shut(); board(); stream=cv.captureStream(30); var t=stream.getVideoTracks()[0]; try{ t.contentHint="motion"; }catch(e){} var p=pc=new RTCPeerConnection({iceServers:[]}), x=p.addTransceiver(t,{direction:"sendonly",streams:[stream]});
+  async function ready(){ var me=++making; why=""; shut(); check(); board(); stream=cv.captureStream(30); var t=stream.getVideoTracks()[0]; if(!t) throw new Error("no picture track"); try{ t.contentHint="motion"; }catch(e){} var p=pc=new RTCPeerConnection({iceServers:[]}), x;
+    try{ x=p.addTransceiver(t,{direction:"sendonly",streams:[stream]}); }catch(e){ x={sender:p.addTrack(t,stream)}; }
     try{ var c=(RTCRtpSender.getCapabilities("video")||{}).codecs||[], h=c.filter(function(q){ return /h264/i.test(q.mimeType); }); if(h.length&&x.setCodecPreferences) x.setCodecPreferences(h.concat(c.filter(function(q){ return h.indexOf(q)<0; }))); }catch(e){}   /* H.264 first: the one TVs are surest of */
     p.onconnectionstatechange=p.oniceconnectionstatechange=function(){ if(pc!==p) return; var s=p.connectionState||p.iceConnectionState; clearTimeout(gone);
-      if(s==="connected"||s==="completed"){ if(!live){ live=true; paint(); control(); close(); say("Gmorph is on the TV. Turn on Microphone and play."); tune(x.sender); mic(); } else setOutputStatus("Gmorph is on the TV"); }
+      if(s==="connected"||s==="completed"){ if(!live){ live=true; paint(); control(); close(); say("Gmorph is on the TV. Turn on Microphone and play."); setStatus("Gmorph is on the TV. Keep this page in front: the picture stops if you switch to another app."); tune(x.sender); mic(); } else setOutputStatus("Gmorph is on the TV"); }
       else if(live&&s==="disconnected"){ setOutputStatus("The TV dropped out for a moment\u2026"); gone=setTimeout(function(){ if(pc===p) lost(); },13000); } else if(s==="failed"){ if(live) lost(); else{ say("The TV and this device couldn\u2019t reach each other. Are both on the same Wi-Fi?",true); again(); } } };
+    try{ var ch=p.createDataChannel("notes"); ch.onopen=function(){ var k=0, iv=setInterval(function(){ if(pc!==p||ch.readyState!=="open"){ clearInterval(iv); return; } if(k++<4||k%5===0) try{ ch.send("v56, mic: "+(mode==="mic"?MicW.say:"off, "+mode)+(document.hidden?", hidden":"")+", drawing "+Math.round(drawn/3)+" a second"); }catch(e){} drawn=0; },3000); }; }catch(e){}
     await p.setLocalDescription(await p.createOffer()); await new Promise(function(done){ if(p.iceGatheringState==="complete") return done(); var z=setTimeout(done,2500); p.addEventListener("icegatheringstatechange",function(){ if(p.iceGatheringState==="complete"){ clearTimeout(z); done(); } }); });
     if(me!==making||pc!==p) return; offer=p.localDescription.sdp; check(); }
-  function tune(s){ try{ var q=s.getParameters(); if(!q.encodings||!q.encodings.length) q.encodings=[{}]; q.encodings[0].maxBitrate=8e6; q.encodings[0].maxFramerate=30; q.degradationPreference="maintain-resolution"; var r=s.setParameters(q); if(r&&r.catch) r.catch(function(){}); }catch(e){} }
+  function tune(s){ try{ var q=s.getParameters(); if(!q.encodings||!q.encodings.length) q.encodings=[{}]; q.encodings[0].maxBitrate=4.5e6; q.encodings[0].maxFramerate=30; q.degradationPreference="maintain-resolution"; var r=s.setParameters(q); if(r&&r.catch) r.catch(function(){}); }catch(e){} }
   function lost(){ shut(); setOutputStatus("The TV went away. Tap Send to TV to bring it back."); setStatus("The TV went away. Tap <b>Send to TV</b> to bring it back."); }
   /* looking at another page for a moment can put an iPad's microphone to sleep */
-  function mic(){ if(mode!=="mic"||!micStream) return; if(AC&&AC.state!=="running") AC.resume(); var t=micStream.getAudioTracks()[0]; if(!t||t.readyState==="ended") startMicNow(); }
+  function mic(){ [150,900,2200].forEach(function(ms){ setTimeout(wake,ms); }); }
+  function wake(){ if(document.hidden||mode!=="mic"||!micStream) return; if(AC&&AC.state!=="running"){ var r=AC.resume(); if(r&&r.catch) r.catch(function(){}); } if(!playing){ playing=true; setPlayingUI(); }
+    var t=micStream.getAudioTracks()[0]; if(!t||t.readyState==="ended"||t.muted){ if(performance.now()-micAt<1800) return; micAt=performance.now(); try{ if(navigator.mediaSession&&navigator.mediaSession.setMicrophoneActive) navigator.mediaSession.setMicrophoneActive(true); }catch(e){} try{ if(t) t.stop(); }catch(e){} startMicNow(); } }
+  var micAt=-1e9;
   function pack(o){ var u=new TextEncoder().encode(JSON.stringify(o)),s=""; for(var i=0;i<u.length;i++) s+=String.fromCharCode(u[i]); return btoa(s).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,""); }
   function code(){ return dlg?[].map.call(dlg.querySelectorAll(".tvb-code input"),function(i){ return i.value; }).join(""):""; }
   function addrNow(){ return ok(dlg.querySelector(".tvb-addr").value.trim()); }
-  function check(){ if(!dlg) return; var a=addrNow(), p=dlg.querySelector(".tvb-pick"), b=dlg.querySelector(".tvb-go"); p.disabled=!(offer&&a); p.textContent=offer?"Pick my TV":"Getting ready\u2026"; b.disabled=!(offer&&a&&code().length===4); }
-  function go(byCode){ var a=addrNow(); if(!a||!offer||(byCode&&code().length!==4)) return; if(a!==addr){ addr=a; try{ localStorage.setItem(KEY,a); }catch(e){} } job=Math.random().toString(36).slice(2); win=window.open("http://"+a+"/gmorph#"+pack({id:job,home:location.origin,code:byCode?code():"",sdp:offer}),"_blank"); if(!win){ say("The browser blocked the TV Bridge page. Allow pop-ups for Gmorph, then try again.",true); return; } say(byCode?"Connecting\u2026":"Pick your TV on the page that opened."); }
+  function check(){ if(!dlg) return; var a=addrNow(); dlg.querySelector(".tvb-pick").classList.toggle("dim",!(offer&&a)); dlg.querySelector(".tvb-go").classList.toggle("dim",!(offer&&a&&code().length===4)); }
+  function need(byCode){ if(!addrNow()){ var i=dlg.querySelector(".tvb-addr"); i.closest("details").open=true; i.focus(); return i.value.trim()?"That address isn\u2019t right. It looks like 192.168.1.20 and it\u2019s at the bottom of the TV screen.":"Type the TV Bridge address first. It\u2019s at the bottom of the TV screen."; }
+    if(byCode&&code().length!==4) return "Type all four numbers from the TV."; if(!offer){ if(why){ var w=why; ready().catch(fail); return "The picture wasn\u2019t ready ("+w+"). Trying again. Tap once more in a moment."; } return "Still getting the picture ready. Tap again in a second."; } return ""; }
+  function go(byCode){ var no=need(byCode); if(no){ say(no,true); return; } var a=addrNow(); if(a!==addr){ addr=a; try{ localStorage.setItem(KEY,a); }catch(e){} } job=Math.random().toString(36).slice(2); win=window.open("http://"+a+"/gmorph#"+pack({id:job,home:location.origin,code:byCode?code():"",sdp:offer}),"_blank"); if(!win){ say("The browser blocked the TV Bridge page. Allow pop-ups for Gmorph, then try again.",true); return; } say(byCode?"Connecting\u2026":"Pick your TV on the page that opened."); }
   function again(){ if(dlg){ dlg.querySelectorAll(".tvb-code input").forEach(function(i){ i.value=""; }); } ready().catch(fail); check(); }
-  function fail(){ say("This browser can\u2019t send its picture. Use Screen Mirroring instead.",true); }
+  function fail(e){ why=String(e&&(e.name+" "+(e.message||""))||"unknown").slice(0,90); check(); say("The picture isn\u2019t ready ("+why+"). Tap the button to try again.",true); }
   addEventListener("message",function(e){ var m=e.data; if(!m||m.app!=="tv-bridge"||!job||m.id!==job||e.origin!=="http://"+addr.replace(/:80$/,"")) return; job=null; if(m.error){ say(m.error,true); again(); return; } if(!pc||!m.answer||m.answer.type!=="answer") return; say("Connecting\u2026"); pc.setRemoteDescription(m.answer).catch(function(){ say("The TV couldn\u2019t show this picture. Try the new code.",true); again(); }); });
   function close(){ if(dlg){ dlg.remove(); dlg=null; } if(!live) shut(); }
   function open(){ if(live){ shut(); setOutputStatus("Off the TV"); return; } if(dlg) return; if(!can()){ setOutputStatus("This browser can\u2019t send its picture. Use Screen Mirroring instead."); setStatus("This browser can\u2019t send its picture. Use <b>Screen Mirroring</b> instead."); return; }
-    dlg=document.createElement("div"); dlg.className="tvb"; dlg.setAttribute("role","dialog"); dlg.setAttribute("aria-modal","true"); dlg.setAttribute("aria-label","Send to TV"); dlg.innerHTML='<form class="tvb-box"><b class="tvb-t">Send Gmorph to the TV</b><p>TV Bridge has to be open on your Mac.</p><button type="button" class="tvb-big tvb-pick" disabled>Getting ready\u2026</button><p class="tvb-say" role="status">Only the picture goes to the TV. Sound stays here.</p><details'+(addr?'':' open')+'><summary>TV Bridge address</summary><input class="tvb-addr" inputmode="decimal" autocomplete="off" placeholder="192.168.1.20" aria-label="TV Bridge address" value="'+addr+'"></details><details><summary>Use a code from the TV instead</summary><div class="tvb-code"><input inputmode="numeric" maxlength="1" autocomplete="off" aria-label="Code, first number"><input inputmode="numeric" maxlength="1" autocomplete="off" aria-label="Second number"><input inputmode="numeric" maxlength="1" autocomplete="off" aria-label="Third number"><input inputmode="numeric" maxlength="1" autocomplete="off" aria-label="Fourth number"></div><div class="tvb-row"><button type="submit" class="tvb-go" disabled>Send with this code</button></div></details><div class="tvb-row"><button type="button" class="tvb-x">Cancel</button></div></form>';
+    dlg=document.createElement("div"); dlg.className="tvb"; dlg.setAttribute("role","dialog"); dlg.setAttribute("aria-modal","true"); dlg.setAttribute("aria-label","Send to TV"); dlg.innerHTML='<form class="tvb-box"><b class="tvb-t">Send Gmorph to the TV</b><p>TV Bridge has to be open on your Mac.</p><button type="button" class="tvb-big tvb-pick dim">Pick my TV</button><p class="tvb-or">or type the numbers on the TV</p><div class="tvb-code"><input inputmode="numeric" maxlength="1" autocomplete="off" aria-label="Code, first number"><input inputmode="numeric" maxlength="1" autocomplete="off" aria-label="Second number"><input inputmode="numeric" maxlength="1" autocomplete="off" aria-label="Third number"><input inputmode="numeric" maxlength="1" autocomplete="off" aria-label="Fourth number"></div><p class="tvb-say" role="status">Only the picture goes to the TV. Sound stays here.</p><details'+(addr?'':' open')+'><summary>TV Bridge address</summary><input class="tvb-addr" inputmode="decimal" autocomplete="off" placeholder="192.168.1.20" aria-label="TV Bridge address" value="'+addr+'"></details><div class="tvb-row"><button type="button" class="tvb-x">Cancel</button><button type="submit" class="tvb-go dim">Send to TV</button></div><small class="tvb-v">Gmorph v56</small></form>';
     document.body.appendChild(dlg); var I=[].slice.call(dlg.querySelectorAll(".tvb-code input")); I.forEach(function(i,n){ i.oninput=function(){ var d=i.value.replace(/\D/g,""); i.value=d.slice(-1); var z=dlg.querySelector(".tvb-say"); if(z.classList.contains("bad")) say("Only the picture goes to the TV. Sound stays here."); if(i.value&&I[n+1]) I[n+1].focus(); check(); }; i.onkeydown=function(e){ e.stopPropagation(); if(e.key==="Backspace"&&!i.value&&I[n-1]){ I[n-1].value=""; I[n-1].focus(); check(); } }; i.onpaste=function(e){ var d=(e.clipboardData.getData("text")||"").replace(/\D/g,"").slice(0,4); if(d.length<2) return; e.preventDefault(); I.forEach(function(q,z){ q.value=d[z]||""; }); check(); }; }); var A=dlg.querySelector(".tvb-addr"); A.oninput=check; A.onkeydown=function(e){ e.stopPropagation(); }; dlg.querySelector("form").onsubmit=function(e){ e.preventDefault(); go(true); }; dlg.querySelector(".tvb-pick").onclick=function(){ go(false); }; dlg.querySelector(".tvb-x").onclick=close; dlg.onclick=function(e){ if(e.target===dlg) close(); }; dlg.onkeydown=function(e){ if(e.key==="Escape") close(); }; (addr?dlg.querySelector(".tvb-pick"):A).focus(); ready().catch(fail); }
-  addEventListener("pagehide",function(e){ if(!e.persisted) shut(); }); document.addEventListener("visibilitychange",function(){ if(!document.hidden&&live) mic(); });
-  return {open:open,draw:function(f){ if(pc&&g) f(cv,g,1280,720); },paint:paint,on:function(){ return live; },tucked:function(){ return live&&!peek; },peek:function(){ peek=!peek; fit(); },_:function(){ return {pc:pc,addr:addr,offer:offer}; }};
+  addEventListener("pagehide",function(e){ if(!e.persisted) shut(); }); document.addEventListener("visibilitychange",function(){ if(!document.hidden) mic(); }); addEventListener("pageshow",function(){ mic(); });
+  return {open:open,draw:function(f){ if(pc&&g){ drawn++; f(cv,g,1280,720); } },paint:paint,on:function(){ return live; },tucked:function(){ return live&&!peek; },peek:function(){ peek=!peek; fit(); },_:function(){ return {pc:pc,addr:addr,offer:offer}; }};
 })();
 
 $("tvbBtn").addEventListener("click",TVB.open); $("tvbPill").addEventListener("click",TVB.open); $("tvbTop").addEventListener("click",TVB.open); $("tvTab").addEventListener("click",TVB.peek);
