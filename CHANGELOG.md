@@ -1,5 +1,9 @@
 # Change log
 
+## 2027-01-01 · Gmorph page updated to version 57
+
+- Replaced `gmorph/index.html` (version 56) with version 57: the microphone turns itself up, so the visuals react to a faint signal from across a room. No other page changed.
+
 ## 2027-01-01 · Gmorph page updated to version 56
 
 - Replaced `gmorph/index.html` (version 52) with version 56: the microphone works on an iPad, with a meter that shows it hearing; Send to TV always says what is missing; and a steadier picture on the TV. While a picture is on a TV, a line of status (never sound) goes with it to TV Bridge on the visitor's own network. Versions 53 to 55 were never on this page. No other page changed.
