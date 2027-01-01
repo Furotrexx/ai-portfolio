@@ -1,5 +1,9 @@
 # Change log
 
+## 2027-01-01 · Gmorph page updated to version 58
+
+- Replaced `gmorph/index.html` (version 57) with version 58: the microphone follows the music and ignores short sharp sounds such as claps and taps, and the version number is on the About line. No other page changed.
+
 ## 2027-01-01 · Gmorph page updated to version 57
 
 - Replaced `gmorph/index.html` (version 56) with version 57: the microphone turns itself up, so the visuals react to a faint signal from across a room. No other page changed.
