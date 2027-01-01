@@ -1,5 +1,9 @@
 # Change log
 
+## 2027-01-01 · Gmorph page updated to version 60
+
+- Replaced `gmorph/index.html` (version 59) with version 60: the jungle and ice caverns take most of their color from the colors chosen on the main screen. No other page changed.
+
 ## 2027-01-01 · Gmorph page updated to version 59
 
 - Replaced `gmorph/index.html` (version 58) with version 59: the caverns go down as well as up through stone, jungle, ice and crystal levels, the center ball is a third of the size, and the caverns, the ball and the cities use only the shapes and colors chosen on the main screen. No other page changed.
