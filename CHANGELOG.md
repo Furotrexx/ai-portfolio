@@ -2,7 +2,7 @@
 
 ## 2027-01-01 · Gmorph page updated to version 61
 
-The pilot ball can be turned on or off and resized. Gmorph opens clean by default while keeping the arrangement of the pills, with a choice of how it opens. Word styles, fonts and colors show themselves on their own pills, and picking one puts nothing on the screen unless "Show on screen" is on. Approved by the owner.
+- Replaced `gmorph/index.html` (version 60) with version 61: the pilot ball can be turned on or off and resized. Gmorph opens clean by default while keeping the arrangement of the pills, with a choice of how it opens. Word styles, fonts and colors show themselves on their own pills, and picking one puts nothing on the screen unless "Show on screen" is on. No other page changed.
 
 ## 2027-01-01 · Gmorph page updated to version 60
 
