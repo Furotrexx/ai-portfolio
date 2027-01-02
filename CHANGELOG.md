@@ -1,5 +1,9 @@
 # Change log
 
+## 2027-01-01 · Gmorph page updated to version 61
+
+- Replaced `gmorph/index.html` (version 60) with version 61: the pilot ball can be turned on or off and resized. Gmorph opens clean by default while keeping the arrangement of the pills, with a choice of how it opens. Word styles, fonts and colors show themselves on their own pills, and picking one puts nothing on the screen unless "Show on screen" is on. No other page changed.
+
 ## 2027-01-01 · Gmorph page updated to version 60
 
 - Replaced `gmorph/index.html` (version 59) with version 60: the jungle and ice caverns take most of their color from the colors chosen on the main screen. No other page changed.
