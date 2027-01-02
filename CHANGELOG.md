@@ -1,5 +1,9 @@
 # Change log
 
+## 2027-01-02 · Gmorph page updated to version 62
+
+- Replaced `gmorph/index.html` (version 61) with version 62: a small tag on the screen shows the version that is running, says when a newer one is on the site, and loads it when tapped. No other page changed.
+
 ## 2027-01-01 · Gmorph page updated to version 61
 
 - Replaced `gmorph/index.html` (version 60) with version 61: the pilot ball can be turned on or off and resized. Gmorph opens clean by default while keeping the arrangement of the pills, with a choice of how it opens. Word styles, fonts and colors show themselves on their own pills, and picking one puts nothing on the screen unless "Show on screen" is on. No other page changed.
